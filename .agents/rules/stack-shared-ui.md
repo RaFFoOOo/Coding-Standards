@@ -40,10 +40,11 @@ predates this rule. Every row is a defect that reached a preview past every gate
 2. **Is the partial global?** Read `src/styles.scss`'s `@use` list: `_forms`, `_buttons`, `_status-badge` need
    no `@use`; `_shared-sections` (`.page-header`, `.section-title`, `.intro-text`) does.
 
-**Placing a shared component somewhere new, re-check its assumptions there.** `<app-action-bar>` sits
-at `bottom: var(--mobile-nav-height)` (the UI library's `ActionBarComponent` styles) and
-relies on `margin-top: auto` in a flex column — neither holds on a route that hides the bottom nav and
-the footer. Measure it where you put it.
+**Placing a shared component somewhere new, re-check its assumptions there.** `<app-action-bar>` is fixed
+at the screen's bottom at every width, above the phone's bottom nav (`bottom: var(--mobile-nav-total)`),
+and publishes its height as `--action-bar-clearance` for the page's end to keep; while it shows, a phone's
+footer gives way to it, and a desktop footer lifts it by its visible height (`--action-bar-lift`), so the bar
+rests on the footer rather than below it. A route that hides the bottom nav changes where it stands. Measure it where you put it.
 
 **`<app-action-bar>` shows only while one of its actions can run** (`hasExecutableAction`). Gate every button on what is staged; a navigate-only Cancel is disabled at
 rest, and the page's breadcrumb is its exit. **A bar of jumps sets `alwaysShown`** (*Today / Next*):

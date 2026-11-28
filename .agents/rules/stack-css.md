@@ -78,9 +78,9 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
   full-bleed photo run the view's width, its split layout `--measure-chrome`. A page never adds a wider
   or narrower container of its own, and a component that renders inside a page never brings a second
   page wrapper (`.owner-workspace`) — that pads the column twice.
-- **A breadcrumb lives inside the page container**, its text on the content's left edge, and on one
-  line: a long trail truncates the current page, so every page with a breadcrumb has its title at the
-  same height. Every page's top is `--section-pad-top`, so every page without one does too.
+- **A breadcrumb lives inside the page container**, its chevron on the content's left edge: one link
+  back, so every page with a breadcrumb has its title at the same height. Every page's top is
+  `--section-pad-top`, so every page without one does too.
 - **Short free text is centred:** titles, intros, one- or two-line notes, empty states.
 - **A paragraph block is the column's width**, left-aligned — never a narrower centred measure.
 - **An interactive component keeps its text left and its actions right or below.** This covers

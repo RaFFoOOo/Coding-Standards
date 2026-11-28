@@ -47,8 +47,10 @@ cd {webapp} && npm run start:preview -- --port 4300     # stop the self-hosted r
 ```
 Open the surface, read the rendered DOM (widths, heights, z-index, the actual text in **both**
 bundles) at 375 and at desktop. After every edit require a **new** `Application bundle generation
-complete` line in the serve log before re-measuring. Fix, then commit. The deployed preview is for
-the Tech Lead's approval, not your first look.
+complete` line in the serve log before re-measuring. Fix, then **show the Tech Lead the rendered
+specimens (375 and desktop, each tenant the change reaches) and commit only after they approve
+them** — every visual change, including one made in a shared library. The deployed preview is for
+the Tech Lead's approval of the whole task, not your first look.
 
 ## 5. Verify before the PR
 Run `verify` §1 (the quick scan) on the changed files; §2 console zero-tolerance and §3 viewports

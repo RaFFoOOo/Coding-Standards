@@ -27,65 +27,67 @@ Paths are relative to `{webapp}/src/app/`. §13 answers *is it reachable?*; §13
     `admin/booking-availability` behind `/admin` (`admin.routes.ts:50`, `:39`). That never licenses
     burying a public page the same way (reached only by an inline link and a dashboard card).
 - **A detail page that no nav entry reaches renders `<app-breadcrumb>` as its first element**, before
-  the page header: one crumb per level back to the list (`routerLink`, translated label), ending with
-  the current page, unlinked — `BreadcrumbComponent` refuses to link the last crumb. Build the trail as
-  a `computed()` `BreadcrumbItem[]` whenever a label resolves later (the entity's own name). A back link
-  or the browser's back button is not a substitute. Reference: `history/:orderId` —
+  the page header: the host gives the whole trail (`routerLink`, translated label), the current page
+  last, and the component shows the way back to the nearest page above it, «‹ parent»; the page's own
+  `h1` names it, once, in the page-title style every page's first title has. Build the trail as a
+  `computed()` `BreadcrumbItem[]` whenever a label resolves later (the entity's own name). The browser's
+  back button is not a substitute. Reference: `history/:orderId` —
   `features/account/order-detail/order-detail.component.html:7` and `.ts:123`.
 
 ## 13a. Navigation Placement Doctrine [STRICT]
 
 Placement was reversed in **four consecutive sprints (31, 37, 42, 43)** — an admin gear added then
 removed, edit mode made an action then a toggle again. Every rule below is checkable, so it cannot be
-re-argued; where the type table and an invariant disagree, **the invariant wins**.
+re-argued; where the type table and an invariant disagree, **the invariant wins**. Reopening one
+takes a recorded decision, as the split by type did.
 
 ### The invariants
 
-1. **One model, N renderers.** Persistent navigation is one ordered, typed list,
-   `NavModelService.items`. Renderers may differ in capacity and chrome only — never in composition,
-   order or labels.
-   *Check:* a renderer only `slice()`s the model (`layout/header/header-nav.controller.ts:35`,
-   `layout/mobile-nav/mobile-nav.ts:42`); one that builds or filters its own items is a violation.
-2. **The nav row is role-invariant.** Every visitor sees the same row. Anything only one role can use
-   is not a nav item: it goes in the corner icon cluster.
+1. **One model, renderers split it by type.** Persistent navigation is one ordered, typed list,
+   `NavModelService.items`. Each renderer shows the types it hosts, in model order, cut to its capacity:
+   the bar (the phone's tab bar, and the header's row on a desktop: the same items) `act` + `mine`; the
+   menu (☰) `home` + `learn`, then the bar's overflow. A renderer never builds, reorders or relabels
+   items, and selects on nothing but `type`.
+   *Check:* `git grep -n "items" -- {webapp}/src/app/layout` shows renderers bound to the model's
+   items or a by-type selection of them, never a list of their own.
+2. **The bar is role-invariant.** Every visitor sees the same bar. Anything only one role can use is
+   not a nav item: it goes in the menu's account rows.
    *Check:* the nav model has no role dependency at all — not a branch that happens to agree today.
-   `NavModelService` does not inject `IUserProfileService`, and `nav-model.service.spec.ts:175` proves
-   the model resolves without that provider.
+   `grep -c IUserProfileService {webapp}/src/app/core/services/nav/nav-model.service.ts` → 0.
 3. **Conditional presence is a dead-link guard, never a preference.** An item is omitted only when its
    destination does not exist for this tenant or user — an unconfigured catalog group, order history
    for a guest. Never omitted, reordered or promoted because it was judged more or less useful.
    *Check:* every omission traces to a missing destination, not to a role or a frequency claim.
-4. **A new item never displaces an existing one.** It joins its type's home; if that home is full,
-   *that type* grows a drawer and nothing else moves. Removing an item shortens its row without
-   redistributing the slot.
+4. **A new item never displaces an existing one.** It joins its type's home; if the bar is full,
+   the `act` + `mine` overflow goes to the end of the menu and nothing else moves. Removing an item
+   shortens its row without redistributing the slot.
 5. **A label never changes meaning** with data shape, count or role — label by what the item does.
    *Check:* no label expression branches on a count, a role or an `isSingleton`-style flag. (A
    one-catalog group was once labelled with the catalog's name and a multi-catalog group with its
    action, so the label flipped noun → verb when a second catalog was added.)
 6. **A `#fragment` is never a nav destination.** It looks like a route and behaves like a scroll. Make
    the section prominent on its own page instead; in-page anchors inside content are fine.
-7. **Promotion is authored, never argued.** A *Learn* item outranks the *Act* block only by being in
-   the tenant's `navigation.json` `primary` array.
+7. **The pages' order is authored.** The menu follows the tenant's `navigation.json`: `primary` first,
+   then `secondary`. Pages and actions never compete for a slot.
    *Check:* no route or label literal in the nav model decides an item's rank.
-   *Capacity alarm:* `primary` precedes the *Act* block, so a long `primary` can push the catalog past a
-   renderer's capacity. `nav-model.service.spec.ts:106` pins the catalog inside the mobile tab window
-   and is meant to fail loudly.
 
-**A drawer does not group.** The "More" drawer renders its overflow flat, in model order
-(`layout/mobile-nav/components/more-sheet/more-sheet.component.html:3`). If it ever holds enough items
-to need headings, the row is under capacity — fix that, not the drawer.
+**The menu does not group.** It renders its items flat, in model order, then a fixed session tail:
+languages as flags, the account or Accedi, Info, Esci. If it ever needs headings, it holds something
+that is not a page.
 
 ### Type → home
 
 | Type | What it is | Home |
 |---|---|---|
-| **Act** | What the business exists to do (catalog → book or order) | Nav row, after any promoted *Learn* item — a guaranteed slot, not guaranteed slot 2 |
-| **Mine** | This user's own state (History) | Nav row, after *Act* — once the state can exist (invariant 3) |
-| **Manage** | Role-exclusive administration (Admin) | Corner cluster — invariant 2 forbids the row |
-| **Shortcut** | A faster path to a destination the row already reaches | Corner cluster, only while it beats the row. None today: checkout is the catalog page's action bar, and the row's catalog item carries the selected count |
-| **Learn** | Brochure and trust content (About, Reviews, Friends) | Leads the row when authored into `primary` (invariant 7); otherwise the drawer |
+| **Home** | The site's start page | The logo, and first in the menu — never a tab |
+| **Act** | What a person comes to do: a catalog (book, order, explore), the contact form | The bar |
+| **Mine** | This user's own state: the dashboard (first), History (after *Act*) | The bar, once the state can exist (invariant 3) |
+| **Manage** | Role-exclusive administration (Admin) | The account rows — invariant 2 forbids the bar |
+| **Shortcut** | A faster path to a destination the bar already reaches | Corner cluster, only while it beats the bar. None today: checkout is the catalog page's action bar, and the bar's catalog item carries the selected count |
+| **Learn** | Brochure and trust content (About, Friends, Join us) | The menu, in authored order (invariant 7) |
 | **Mode** | Changes how the current page behaves (edit mode) | Corner cluster, only on surfaces where it applies — not a destination |
-| **Session / Preference** | Login, account, logout, language | Corner cluster, fixed |
+| **Session / Preference** | Language, account or login, Info, logout | The menu's fixed tail |
 
-**Frequency is not a placement argument** ("owners use Order daily"). Type decides the home; only the
-order *within* a type may be argued from usage, and only with evidence.
+**Placement follows measured frequency per audience.** A returning person goes to what they do, a
+first-time visitor lands on Home: so actions get the bar and pages the menu. "Owners use Order daily" is
+an argument only with the page views that show it (App Insights, per route and per signed-in state).
