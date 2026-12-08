@@ -9,6 +9,21 @@ For an app that consumes the shared design-system packages (`{ds-packages}`, the
 needs *from* the design system is not this skill: it is a PR in `{ds-repo}` first (its README), then this skill. Rules
 cited by title are in `AGENTS.md`.
 
+## 0. The principles this skill checks
+The design system is the standard for what every app renders alike; an app adopts it whole and keeps only what is its
+own. Each principle has its check in step 5a.
+
+| # | Principle | Why | Check |
+|---|---|---|---|
+| P1 | **Styles first.** A look that repeats across apps (a table, a card, a badge, spacing) is a partial in the token package, applied with a class. | the iterated rendering is decided once; no app redefines it | guard: no app table styles |
+| P2 | **A component only when markup and behaviour are identical across apps and its inputs are few** (`app-language-flags`: 3). Columns, cell content, sorting, paging stay in the app. | a component that takes everything as configuration is harder to use than the markup it hides | step 5a, by hand |
+| P3 | **Real names, one exact version.** Every package is installed and imported as `{ds-scope}/<name>`, all at the same exact version. | the packages' peer dependencies resolve real names; they are released and tested together | guard |
+| P4 | **No copies.** Flags, text bundles and partials are served or loaded from the package, never copied into the app. | a copy stops receiving fixes | guard (flags); step 5a |
+| P5 | **Layers.** tokens and common → ui (presentational) → platform (services, sign-in); ui never imports platform; an app takes platform only with its dependencies. | an app can use the presentational layer without the platform's | the design system's `check-layering.sh` |
+| P6 | **Every switch of language is the flags** (`app-language-flags`). | one recognisable control in every app | guard |
+| P7 | **Accessibility travels with the style.** A stacked table carries explicit roles (`table`, `rowgroup`, `row`, `columnheader`, `rowheader`, `cell`). | a changed `display` can drop the table's meaning for a screen reader | step 5a; a spec in the app |
+| P8 | **A gap is fixed in the design system first**, released as a candidate, then adopted; never worked around in the app. | the next app gets the fix for free | step 5a: the app's own styles, measured |
+
 ## 1. Measure what is installed and what is new
 ```bash
 grep -n '{ds-scope}' {webapp}/package.json                                   # the installed version of each package
@@ -48,6 +63,20 @@ cd {webapp} && npx ngc -p tsconfig.app.json --noEmit && npm run lint && npm test
 ```
 Then the app's required-tokens check against the installed `required-tokens.txt`: every token the libraries read is
 defined by the app. Report the initial bundle against the last measured number.
+
+## 5a. Principle compliance — the app's status, measured
+```bash
+bash scripts/ci/generic/check-design-system-use.sh {webapp}     # P1, P3, P4 (flags), P6: exit 1 names each breach
+for f in $(find {webapp}/src -name '*.scss'); do echo "$(grep -cvE '^\s*(//|$)' $f) $f"; done | sort -rn   # P8
+grep -rn 'data-table--stack' {webapp}/src --include='*.html' | grep -v 'role="table"'                   # P7: empty
+```
+- Every breach the guard names is fixed in this PR, or is a `backlog/` entry with its measurement (an alias across
+  hundreds of imports is its own mechanical PR).
+- **P8, by hand:** for each app style file, say what is the app's own (the theme's required tokens, a page's layout)
+  and what another app would also need — that part is a design-system PR, not app code.
+- **P2, by hand:** for each component the app wraps or copies, count its inputs; a candidate for the design system
+  takes few and has the same behaviour in two apps.
+- The PR body carries the table: principle, status, the command's output.
 
 ## 6. Render it
 `RENDER IT LOCALLY BEFORE YOU COMMIT IT` applies to every component a note touched: on the app's specimens page and
