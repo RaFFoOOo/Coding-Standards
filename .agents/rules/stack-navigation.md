@@ -51,10 +51,11 @@ takes a recorded decision, as the split by type did.
 ### The invariants
 
 1. **One model, renderers split it by type.** Persistent navigation is one ordered, typed list,
-   `NavModelService.items`. Each renderer shows the types it hosts, in model order, cut to its capacity:
-   the bar (the phone's tab bar, and the header's row on a desktop: the same items) `act` + `mine`; the
-   menu (☰) `home` + `learn`, then the bar's overflow. A renderer never builds, reorders or relabels
-   items, and selects on nothing but `type`.
+   `NavModelService.items`. Each renderer shows the types it hosts, in model order: the phone's tab bar
+   `act` + `mine`, cut to its capacity; the header's row on a desktop `home` + `learn`, then `act` + `mine`
+   to the same capacity, each an icon over its short label (icons alone below 1024 px); the menu (☰, at
+   every width) every item, pages then actions. A renderer never builds, reorders or relabels items, and
+   selects on nothing but `type`; a short label is the item's own (`shortLabelKey`), never the renderer's.
    *Check:* `git grep -n "items" -- {webapp}/src/app/layout` shows renderers bound to the model's
    items or a by-type selection of them, never a list of their own.
 2. **The bar is role-invariant.** Every visitor sees the same bar. Anything only one role can use is
@@ -66,7 +67,7 @@ takes a recorded decision, as the split by type did.
    for a guest. Never omitted, reordered or promoted because it was judged more or less useful.
    *Check:* every omission traces to a missing destination, not to a role or a frequency claim.
 4. **A new item never displaces an existing one.** It joins its type's home; if the bar is full,
-   the `act` + `mine` overflow goes to the end of the menu and nothing else moves. Removing an item
+   the `act` + `mine` overflow is in the menu only, and nothing else moves. Removing an item
    shortens its row without redistributing the slot.
 5. **A label never changes meaning** with data shape, count or role — label by what the item does.
    *Check:* no label expression branches on a count, a role or an `isSingleton`-style flag. (A
@@ -78,23 +79,24 @@ takes a recorded decision, as the split by type did.
    then `secondary`. Pages and actions never compete for a slot.
    *Check:* no route or label literal in the nav model decides an item's rank.
 
-**The menu does not group.** It renders its items flat, in model order, then a fixed session tail:
-languages as flags, the account or Accedi, Info, Esci. If it ever needs headings, it holds something
-that is not a page.
+**The menu groups by type, without headings.** The pages, a divider, the actions, in model order, then a
+fixed session tail: languages as flags, the account or Accedi, Info, Esci. If it ever needs headings, it
+holds something that is neither a page nor an action.
 
 ### Type → home
 
 | Type | What it is | Home |
 |---|---|---|
-| **Home** | The site's start page | The logo, and first in the menu — never a tab |
-| **Act** | What a person comes to do: a catalog (book, order, explore), the contact form | The bar |
+| **Home** | The site's start page | The logo, first in the header's row and in the menu — never a tab |
+| **Act** | What a person comes to do: a catalog (book, order, explore), the contact form | The bar, the header's row after the pages, the menu |
 | **Mine** | This user's own state: the dashboard (first), History (after *Act*) | The bar, once the state can exist (invariant 3) |
 | **Manage** | Role-exclusive administration (Admin) | The account rows — invariant 2 forbids the bar |
 | **Shortcut** | A faster path to a destination the bar already reaches | Corner cluster, only while it beats the bar. None today: checkout is the catalog page's action bar, and the bar's catalog item carries the selected count |
-| **Learn** | Brochure and trust content (About, Friends, Join us) | The menu, in authored order (invariant 7) |
+| **Learn** | Brochure and trust content (About, Friends, Join us) | The header's row and the menu, in authored order (invariant 7) |
 | **Mode** | Changes how the current page behaves (edit mode) | Corner cluster, only on surfaces where it applies — not a destination |
 | **Session / Preference** | Language, account or login, Info, logout | The menu's fixed tail |
 
 **Placement follows measured frequency per audience.** A returning person goes to what they do, a
-first-time visitor lands on Home: so actions get the bar and pages the menu. "Owners use Order daily" is
+first-time visitor lands on Home: so actions get the phone's bar. A desktop has room for both, so its
+header shows the pages too, as a business site's header is expected to. "Owners use Order daily" is
 an argument only with the page views that show it (App Insights, per route and per signed-in state).
