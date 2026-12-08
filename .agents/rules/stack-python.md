@@ -43,6 +43,11 @@ lives in `pyproject.toml`, not in a separate dotfile.
 - **I/O is `async` all the way down** in the API: an async driver (`asyncpg` / SQLAlchemy async),
   `httpx.AsyncClient`. A CPU-bound step (parsing a large spectrum, rendering a PDF) runs in a thread
   pool (`anyio.to_thread.run_sync`), never on the event loop.
+- **Refuse before you spend** (`AGENTS.md §3`). The token check is a dependency of its own, declared
+  before the connection dependency: FastAPI resolves a route's dependencies in order and stops at the
+  first that raises, so a refused request never opens a connection. A connection is a dependency of
+  the route, never opened in middleware. A route sweep test names the public routes and calls every
+  other one without a token: 401, and no connection opened.
 - **Validate at the boundary, server side** (`AGENTS.md §3` *Dual-Side Validation*): every body,
   query and path parameter through a Pydantic model with explicit bounds; a typed `4xx` on failure.
 
@@ -50,6 +55,12 @@ lives in `pyproject.toml`, not in a separate dotfile.
 
 - **Parsers are tested on real files** committed under `tests/fixtures/`: the happy path, a boundary
   (empty file, one row), the specific error (wrong separator, missing header), and a decimal comma.
+- **A parser treats its file as hostile input**, and its tests include hostile cases: a size cap
+  before decoding; patterns compiled with `re.ASCII` (`\d` matches Arabic-Indic and full-width digits
+  otherwise, and `float()` accepts them) with bounded repeats (no overflow to `inf`, no int past
+  Python's digit limit); identifiers restricted to a charset with no markup, quote or leading
+  `=+-@` (stored XSS, spreadsheet formulas); file text in an error `repr`-escaped and truncated; a
+  user-supplied filename is data, never a path or a storage key.
 - **Time, randomness and identity are injected**, never patched globally.
 - **A database test runs against a real Postgres** (a CI service container or Testcontainers), never
   SQLite standing in for it.

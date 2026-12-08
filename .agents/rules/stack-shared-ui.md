@@ -132,6 +132,15 @@ between states, and the answer sits where the user looks to act.
 (`dateChange` out, nothing in) works until the first consumer needs to reopen saved data — then the
 value is correct in the model and invisible on screen.
 
+### The shared design system: styles first, components with few inputs [STRICT]
+A look every app renders alike (a table, a card, a badge, spacing, the language flags) lives in the design system, not
+in the app: as a **partial applied with a class** when the content varies by app (a table's columns, cells, sorting
+and paging stay in the app's markup), as a **component** only when markup and behaviour are identical and its inputs
+are few. A component that takes every column, template and sort rule as configuration is not shared, it is moved. The
+app installs the packages by their real names at one exact version and copies nothing they ship; a gap is fixed in the
+design system first. The principles and the per-app status: the `adopt-design-system` skill, §0 and §5a.
+Check: `scripts/ci/generic/check-design-system-use.sh`.
+
 ### Share the renderer when the fields match; share the component only when the lifecycle does
 
 Two surfaces that render the same fields are not therefore one component. **Same fields ⇒ share the

@@ -14,6 +14,8 @@ paths:
 | Segment | Values | Notes |
 |---|---|---|
 | `region` + `region-suffix` | `eu` + `w` | West Europe |
+| `region` | `itn` | Italy North (no suffix) |
+| `region` + `region-suffix` | `dk` + `e` | Denmark East |
 | `env` | `d` dev, `p` prod | |
 | `app-prefix` | `{prefix}` | the project's code — `CLAUDE.md` *Placeholders* |
 | `resource-type` | the acronym table below | lowercase |
@@ -47,6 +49,11 @@ dev resource group, `{dev-rg}` (`scripts/azure-setup/env.sh:55`), predates the s
 | `kv` | Key Vault |
 | `cr` | Container Registry |
 | `aca` | Container App |
+| `acj` | Container Apps job |
+| `cae` | Container Apps environment |
+| `psql` | Azure Database for PostgreSQL Flexible Server |
+| `vnt` | Virtual network |
+| `snt` | Subnet |
 
 A type not listed — an App Service for a future ASP.NET Core host, say — gets its acronym in the PLAN
 or PR that proposes the resource.
