@@ -235,6 +235,11 @@ It shipped twice, in two unrelated components, before it became a rule.
   and each section is an anchor that clears the header and the jumps' sticky row. Dashboards included. The jumps are
   one bar that slides in under the header once the page's header scrolls away, or when it takes keyboard focus; they
   take no room on the page, so it puts no margin around them.
+- **A page read by scrolling alternates its sections' grounds** (the token package's `.sections-alternate`, each `h2`
+  section `.content-section`): the page header stands on the page's ground, so the first section after it takes the
+  tint, the next the page's ground, and so on. Home, About,
+  Info, Privacy, a join page and a record's profile do; a list with its filters, a form and a dashboard stay on one
+  ground. A page never paints a section's ground by hand.
 - **A section's title is an `h2` with the shared `.section-subtitle`**, never a page's own label style; sections are
   separated as sections, never boxed into cards. **Not a section:** a hub's destination cards, a list's items, a
   catalog's groups and a record's fact cards (an order's details) keep their own titles and need no jumps.
