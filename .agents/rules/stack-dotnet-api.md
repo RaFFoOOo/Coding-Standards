@@ -23,6 +23,13 @@ at the end, so a migration deletes that section and nothing else.
 - **Every endpoint is closed unless opening it is a documented choice.** Anonymous access is explicit
   (`[AllowAnonymous]` in ASP.NET Core), carries its reason on the endpoint, and an anonymous endpoint's
   writes still check ownership per request (`RequireOwnerAsync`) — `docs/ARCHITECTURE.md:157`.
+- **Refuse before you spend** (`AGENTS.md §3`). Authentication runs before any middleware or handler
+  that reads the database, and a handler validates its input before its first query. A fallback policy
+  (`FallbackPolicy` requiring an authenticated user) closes every endpoint not marked
+  `[AllowAnonymous]`. Injecting a `DbContext` opens nothing: the connection opens at the first query,
+  so the order of the awaits is what counts. **Check:** a sweep test names the public endpoints, calls
+  every other one without a token, and expects 401 with no connection opened (a counting
+  `DbConnectionInterceptor`).
 - **Authorization is role-based application logic, never token claims.** Roles come from
   `TenantUserRole` and are enforced per tenant by `ITenantScopeAuthorization` / `RequireOwnerAsync`.
   Combine role-based and policy-based checks. The token only authenticates the caller; its claims,
@@ -107,6 +114,7 @@ and `UseHsts()` do not apply. Delete this section when the API moves to an ASP.N
 | Rule | Where the worker does it |
 |---|---|
 | §8.1 closed by default | `[FunctionAuthorize]` opts a function in; the rest are anonymous by design |
+| §8.1 refuse before you spend | `FunctionAuthorizationMiddleware` is registered before `UserProvisioningMiddleware`, the first to read the database; with no pipeline to call in a test, the sweep reads attributes: every HTTP-triggered function carries `[FunctionAuthorize]` or is on the test's public list |
 | §8.1 CORS, rate limiting | `Middleware/CorsMiddleware.cs`, `Middleware/RateLimitingMiddleware.cs` |
 | A02 app settings | `az functionapp config appsettings set` |
 | A05 headers | `host.json` `extensions.http.customHeaders` — the host adds them to every response, its own 404s included; JSON-API CSP `default-src 'none'`, CORP `same-origin` |
