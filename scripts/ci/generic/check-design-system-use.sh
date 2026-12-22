@@ -59,7 +59,26 @@ if [ "$languages" -gt 1 ] && ! grep -rqE 'app-language-flags|layout="flags"' "$a
     problem "$languages languages and no flags: switch language with app-language-flags"
 fi
 
+# 6. A button is as wide as its words: no app style stretches a .btn. A phone's bottom bar and a dialog's foot are the
+#    packages' own; a pair stacked on a phone is .is-stacked on the packages' row.
+stretched=$(find "$app/src" -name '*.scss' -print0 | xargs -0 node -e '
+  for (const file of process.argv.slice(1)) {
+    const text = require("fs").readFileSync(file, "utf8").replace(/\/\*[^]*?\*\//g, c => c.replace(/[^\n]/g, " ")).replace(/(^|\s)\/\/.*$/gm, "");
+    const open = []; let from = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === "#" && text[i + 1] === "{") { i = text.indexOf("}", i); continue; }
+      if (!"{};".includes(text[i])) continue;
+      const part = text.slice(from, i).trim(); from = i + 1;
+      const selector = open.filter(s => !s.startsWith("@")).at(-1) ?? "";
+      const onButton = selector.split(",").some(s => /\.btn(--[a-z-]+)?(:[a-z-]+(\(.*\))?)*$/.test(s.trim()));
+      if (text[i] !== "{" && onButton && /^(width|inline-size):\s*100%|^flex:\s*1\b|^flex-grow:\s*[1-9]/.test(part))
+        console.log(file + ":" + text.slice(0, i).split("\n").length + " (" + part + ")");
+      if (text[i] === "{") open.push(part); else if (text[i] === "}") open.pop();
+    }
+  }') || problem "cannot read the app's styles"
+[ -z "$stretched" ] || problem "a button stretched past its words: $(paste -sd' ' - <<< "$stretched")"
+
 if [ "$fail" -eq 0 ]; then
-    echo "check-design-system-use: $(wc -l <<< "$deps" | tr -d ' ') $scope packages at $(head -1 <<< "$versions"), real names, no copies, shared tables, flags"
+    echo "check-design-system-use: $(wc -l <<< "$deps" | tr -d ' ') $scope packages at $(head -1 <<< "$versions"), real names, no copies, shared tables, flags, buttons as wide as their words"
 fi
 exit "$fail"
