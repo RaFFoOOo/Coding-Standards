@@ -26,6 +26,23 @@ on:
         type: string
         required: false
         default: 'ubuntu-latest'
+      tested-job:
+        description: >-
+          The caller's job id whose success means a head was built and tested, e.g.
+          "validate-build". The base of the comparison is the newest run on this branch where that
+          job passed. Empty accepts any successful run — weaker, because a run whose build job was
+          skipped (a draft, a push that touched nothing) also concludes "success".
+        type: string
+        required: false
+        default: ''
+      tested-step:
+        description: >-
+          Optional. A step of tested-job that must itself have succeeded, for a job that can pass
+          without doing its expensive part — e.g. the walk job, which runs its type-check on a draft
+          and skips the walk. Without it such a run would count as a walked head.
+        type: string
+        required: false
+        default: ''
     outputs:
       touched:
         description: '"true" when this push changed a matching path, or when the answer cannot be determined.'
@@ -33,6 +50,9 @@ on:
 
 permissions:
   contents: read
+  # Reads earlier runs of the calling workflow. The caller must grant it too — a called workflow
+  # cannot exceed its caller's token.
+  actions: read
 
 jobs:
   scope:
@@ -40,32 +60,90 @@ jobs:
     outputs:
       touched: ${{ steps.compare.outputs.touched }}
     steps:
-      # FAILS OPEN, three independent ways, because a gate that under-runs stops testing silently
+      # Compares this push against the last head that was TESTED, not the last one pushed. A run
+      # cancelled before its build (cancel-in-progress, a queue timeout, a runner stop) leaves its
+      # head unbuilt; diffing from it would let a following docs-only push skip the build and read
+      # green on code nobody compiled.
+      #
+      # FAILS OPEN, four independent ways, because a gate that under-runs stops testing silently
       # while one that over-runs costs a minute:
-      #   1. skipped on any action but `synchronize` — `opened`/`reopened`/`ready_for_review` carry
-      #      no usable range, so the output is unset and every caller's `!= 'false'` still runs;
-      #   2. an unresolvable range (force-push) yields "true";
-      #   3. callers MUST test `!= 'false'`, never `== 'true'`.
-      - name: Compare this push against the previous head
+      #   1. on `opened`/`reopened`/`ready_for_review` there is no earlier push to compare, so the
+      #      whole PR (its base…head) is the range — the same answer as a branch with no tested run;
+      #   2. no tested run on the branch ⇒ compare the whole PR; the Actions API unreachable ⇒
+      #      compare the previous push, which is no worse than before this lookup existed;
+      #   3. a tested head that is not an ancestor of this one (force-push), or an unresolvable
+      #      range, yields "true";
+      #   4. callers MUST test `!= 'false'`, never `== 'true'`.
+      - name: Compare this push against the last tested head
         id: compare
-        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PREFIXES: ${{ inputs.prefixes }}
+          TESTED_JOB: ${{ inputs.tested-job }}
+          TESTED_STEP: ${{ inputs.tested-step }}
+          ACTION: ${{ github.event.action }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          BRANCH: ${{ github.head_ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -uo pipefail
 
-          files=$(gh api \
-            "repos/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.event.after }}" \
-            --paginate --jq '.files[].filename' 2>/dev/null) || files=""
-
-          if [[ -z "$files" ]]; then
-            echo "::notice::Push range unresolvable (force-push?) — running everything."
+          run_everything() {
+            echo "::notice::$1 — running everything."
             echo "touched=true" >> "$GITHUB_OUTPUT"
             exit 0
+          }
+
+          # Newest successful run of this same workflow on this branch whose TESTED_JOB passed.
+          # Jobs of a called workflow are named "<caller job id> / <job>".
+          base="" from_tested_run=false
+          if [[ "$ACTION" != synchronize ]]; then
+            base=$PR_BASE
+            echo "Base: $base — '$ACTION' has no earlier push, so the whole PR is the range."
+          elif workflow_id=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .workflow_id 2>/dev/null) &&
+             runs=$(gh api -X GET "repos/$REPO/actions/workflows/$workflow_id/runs" \
+               -f branch="$BRANCH" -f event=pull_request -f status=success -f per_page=20 \
+               --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' 2>/dev/null); then
+            while read -r id sha; do
+              [[ -z "$id" ]] && continue
+              passed=1
+              if [[ -n "$TESTED_JOB" ]]; then
+                passed=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+                  --jq '[.jobs[] | select(.name == env.TESTED_JOB or (.name | startswith(env.TESTED_JOB + " / ")))
+                         | select(.conclusion == "success")
+                         | select(env.TESTED_STEP == "" or any(.steps[]?; .name == env.TESTED_STEP and .conclusion == "success"))]
+                         | length' 2>/dev/null) || passed=0
+              fi
+              if (( passed > 0 )); then
+                base=$sha from_tested_run=true
+                echo "Base: $sha — last tested head (run $id)."
+                break
+              fi
+            done <<< "$runs"
+            if [[ -z "$base" ]]; then
+              base=$PR_BASE
+              echo "Base: $base — no tested run on this branch, so the whole PR is untested."
+            fi
+          else
+            base=$BEFORE
+            echo "::warning::Could not read earlier runs (does the caller grant actions: read?) — comparing against the previous push only."
           fi
 
-          echo "Changed in this push:"; echo "$files" | sed 's/^/  /'
+          if [[ "$from_tested_run" == true ]]; then
+            status=$(gh api "repos/$REPO/compare/${base}...${AFTER}" --jq .status 2>/dev/null) || status=""
+            [[ "$status" == ahead ]] || run_everything "Cannot diff forward from the last tested head $base (compare status '${status:-unresolvable}')"
+          fi
+
+          files=$(gh api "repos/$REPO/compare/${base}...${AFTER}" \
+            --paginate --jq '.files[].filename' 2>/dev/null) || files=""
+
+          [[ -n "$files" ]] || run_everything "Range ${base}...${AFTER} unresolvable (force-push?)"
+
+          echo "Changed since the base:"; echo "$files" | sed 's/^/  /'
 
           # Built from the input rather than a literal, and anchored with ^ so a prefix can only
           # match at the start of a path. `printf %s` + grep -F-style escaping is avoided by
@@ -91,5 +169,5 @@ jobs:
             echo "touched=true" >> "$GITHUB_OUTPUT"
           else
             echo "touched=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::This push touched none of: $PREFIXES — dependent jobs skipped."
+            echo "::notice::Nothing since the last tested head touched any of: $PREFIXES — dependent jobs skipped."
           fi
