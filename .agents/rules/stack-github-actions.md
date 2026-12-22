@@ -70,11 +70,32 @@ heavy, parallelisable work (build, test, schema drift, the walk) in separate job
 - **Authentication app registrations are never CD identities.**
 - Names and the scheme: `naming-azure-resources.md`.
 
+### Sign-in Registration Separation
+Environments share no authentication item but the sign-in tenant itself, which holds the accounts — so
+a person keeps one account (one `oid`) everywhere, and roles stay in each environment's database.
+- **Every environment has its own SPA, API and agent registrations.** Each backend accepts only its own
+  API as audience, so a token issued through dev — a preview of an unreviewed branch, `localhost`, a
+  leaked log — is refused by production, even for a person who is an admin in both.
+- **Production's SPA lists production's origins only**: no `localhost`, no preview slot, no dev host.
+- **Least privilege, copied from nothing:** an API registration holds no Graph permission it does not
+  call; a client is pre-authorised on (SPA) or consented tenant-wide for (agent) exactly the API scope
+  it uses, so no user sees a consent screen.
+- **No secret or certificate on a sign-in registration**: the SPA and the agent are public clients
+  (PKCE), the API only validates.
+- **One script owns them** (`scripts/azure-setup/configure-app-registrations.sh --env <env>`): it finds
+  each by name, creates production's, is idempotent, and prints the environment's client-id variables.
+- **Every environment has its own sign-up and sign-in user flow**, `{brand}-signin-<env>`, holding only
+  its SPA: a change (providers, open sign-up, attributes) is tried on dev's flow first, then made on
+  production's. Accounts belong to the tenant, so a person uses the same account through either flow.
+- A separate sign-in tenant per environment is not required: what stays tenant-wide is the accounts,
+  the company branding and the identity providers' credentials.
+
 | Identity | Type | Purpose | Grants |
 |---|---|---|---|
 | `eudw{prefix}umi01` | User-Assigned Managed Identity | Function App runtime → storage + SQL | Storage Blob Delegator + Blob/Queue/Table/File data roles, `db_datareader` + `db_datawriter` (`scripts/azure-setup/uami-roles.sh`, SQL in `assign-roles.sh`) |
-| `{app}-spa` | App Registration | SPA MSAL authentication | — |
-| `{services}-api` | App Registration | Backend JWT audience | — |
+| `{brand}-spa-<env>` | App Registration (sign-in tenant) | SPA MSAL authentication | pre-authorised on its environment's API scope |
+| `{brand}-api-<env>` | App Registration (sign-in tenant) | Backend JWT audience | — |
+| `{brand}-agent-<client>-<env>` | App Registration (sign-in tenant) | An AI agent's sign-in to the tools | its environment's API scope, consented tenant-wide |
 | `eudw{prefix}spn01` | App Registration / SPN | CD — development | `Reader` on the subscription + `Website Contributor` on `eudw{prefix}azf01` (`provision-cd-identity.sh:131`) |
 | `euwp{prefix}spn01` | App Registration / SPN | CD — production (pending) | same, on the prod Function App |
 

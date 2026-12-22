@@ -25,6 +25,11 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
 - **[STRICT] A token that is only ever read is a bug.** A `var(--x, fallback)` whose `--x` is defined
   nowhere always renders the fallback, and looks exactly like a working token until someone changes
   it. Grep for the definition of every `var(--x)` you add.
+- **[STRICT] The app sets the design system's values only in its theme file, and only those it documents** as a
+  theme's (the UI package's `docs/adopting.md`, *Values a theme may set*). Another stylesheet never writes on `:root`
+  nor out-specifies a library's rule: a value the app needs different goes into a design-system release, so the
+  libraries and their notes describe the page the app draws. Check:
+  `scripts/ci/generic/check-root-overrides.sh`.
 - **[STRICT] The app defines every token the shared libraries read.** The token package ships
   `required-tokens.txt`, the libraries' reads with no fallback and no definition of their own; each one gets a
   default in `styles/_theme-variables.scss`, even when the theme overwrites it at runtime, so a first paint and
@@ -71,25 +76,27 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
 
 ### One content column, one alignment grammar [STRICT]
 
-- **Every page's content is one column, `--measure-content`** (the token package). A page
-  container padded with `--section-pad-x` caps at `--measure-page` (the column plus that padding); one
-  padded otherwise caps at `calc(var(--measure-content) + 2 * <its padding>)`. Only the header and
-  footer bars read `--measure-chrome`, and the first screen (the UI library's `app-hero`): its carousel and
-  full-bleed photo run the view's width, its split layout `--measure-chrome`. A page never adds a wider
-  or narrower container of its own, and a component that renders inside a page never brings a second
-  page wrapper (`.owner-workspace`) — that pads the column twice.
+- **A page is as wide as the header's row** (`--measure-chrome`). Its text starts `--section-pad-x` inside the row on
+  every page, so the column is `--measure-content` and a page container padded with `--section-pad-x` caps at
+  `--measure-page`. The token package sets them. A section's ground (`stack-shared-ui.md`, *A page read by scrolling
+  alternates*) runs to the view's edges and moves no text. A page never adds a wider container of its own, and a
+  component that renders inside a page never brings a second page wrapper (`.owner-workspace`) — that pads the
+  column twice.
+- **Two things read narrower, centred in the column:** running text (`.paragraph-text`, `--measure-prose`, 75ch, its
+  lines left-aligned) and a form (`--measure-form`, 720 px). A page that is one form caps at `--measure-form-page`
+  (`.owner-workspace--form`); its breadcrumb and title stand on the form's edge.
 - **A breadcrumb lives inside the page container**, its chevron on the content's left edge: one link
   back, so every page with a breadcrumb has its title at the same height. Every page's top is
   `--section-pad-top`, so every page without one does too.
 - **Short free text is centred:** titles, intros, one- or two-line notes, empty states.
-- **A paragraph block is the column's width**, left-aligned — never a narrower centred measure.
 - **An interactive component keeps its text left and its actions right or below.** This covers
-  cards, forms, list rows and any control a user acts on.
+  cards, forms, list rows and any control a user acts on. **A button is as wide as its words**; only a phone's
+  bottom bar and a dialog's foot stretch theirs.
 - **A phone's page edge is the header's** (`--section-pad-x`, 24 px): content starts under the logo.
-- **Check it** by the left edge of every visible block below the title — paragraph, photo, form field,
-  card — against the container's content box, on two tenants whose fonts differ in width, at desktop
-  and at 375: one edge. A container check alone passes while the blocks inside it drift. The smoke
-  walk asserts it (`e2e/smoke-walk.column.spec.ts`).
+- **Check it** by the left edge of every visible block below the title — photo, card, list row, filter bar — against
+  the container's content box, and the centre of every paragraph and form against the column's, on two tenants whose
+  fonts differ in width, at desktop and at 375. A container check alone passes while the blocks inside it drift. The
+  smoke walk asserts it (`e2e/smoke-walk.column.spec.ts`).
 
 ### Encapsulation and budget
 

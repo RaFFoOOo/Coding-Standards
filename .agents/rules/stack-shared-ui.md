@@ -75,11 +75,10 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
   content: *Modifica* on an order card in a list is the row's ✎. An action that reaches the whole page
   — editing every detail of the order a detail page shows — is that page's call to action, below the
   last card, not an icon on one of them.
-- **An edited item offers ↺ immediately left of 🗑** (`OWNER_REVERT`, the owner-actions models). It
-  appears only while the item differs from what is saved (`sameEdit`, `shared/utils/inline-edit.utils.ts`)
-  and puts that item alone back where it stands. A field with no card row (a page intro, the slogan)
-  takes the same ↺ at the right of its own row, under the field. The language flags open that row at
-  the left, even under a centred intro.
+- **A block edited in its panel ends with 🗑, then ↺, then «Fatto»** (the UI library's `app-edit-panel-end`
+  in `app-edit-panel`'s foot): 🗑 first, so it never moves; ↺ appears only while the block differs from
+  what is saved (`sameEdit`, `shared/utils/inline-edit.utils.ts`) and puts that block alone back where it
+  stands. A card row outside a panel keeps ↺ immediately left of 🗑 (`OWNER_REVERT`).
 - **No resting background on the row or its controls** — a hairline above the row separates it; the
   hover wash is the only fill. A glyph with no circle is the whole affordance, so it takes a text
   token (`--primary-text`, AA), never `--primary` (under 3:1).
@@ -235,11 +234,14 @@ It shipped twice, in two unrelated components, before it became a rule.
   and each section is an anchor that clears the header and the jumps' sticky row. Dashboards included. The jumps are
   one bar that slides in under the header once the page's header scrolls away, or when it takes keyboard focus; they
   take no room on the page, so it puts no margin around them.
-- **A page read by scrolling alternates its sections' grounds** (the token package's `.sections-alternate`, each `h2`
-  section `.content-section`): the page header stands on the page's ground, so the first section after it takes the
-  tint, the next the page's ground, and so on. Home, About,
-  Info, Privacy, a join page and a record's profile do; a list with its filters, a form and a dashboard stay on one
-  ground. A page never paints a section's ground by hand.
+- **A page read by scrolling alternates its sections' grounds** (the token package's `.sections-alternate`, every
+  section `.content-section`, titled or not): the first under the page's title on the theme's tint, the next on the
+  page's, edge to edge, with the theme's room around each (`--band-pad-y`). A story sets a paragraph beside its photo on
+  a desktop (`.paragraphs--side-by-side`). Home, About, Contact, Privacy and a join page do; a list with its filters, a
+  form and a dashboard stay on one ground. A page never paints a section's ground by hand.
+- **A section of a page read by scrolling enters as it scrolls into view** (`appRevealOnScroll`, with
+  `[revealOff]="editMode()"` where the page is editable); the app chooses the entrance once (`provideRevealOnScroll`)
+  and its timing in the theme. A catalog, a list or a form never animates its content.
 - **A section's title is an `h2` with the shared `.section-subtitle`**, never a page's own label style; sections are
   separated as sections, never boxed into cards. **Not a section:** a hub's destination cards, a list's items, a
   catalog's groups and a record's fact cards (an order's details) keep their own titles and need no jumps.

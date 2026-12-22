@@ -164,7 +164,8 @@ The Angular form of `AGENTS.md §3` *Config Separation*: one bundle, every deplo
 - **Crawler-read HTML** (Open Graph tags) cannot wait for the app, so it stays a deploy-time
   replacement in `index.html`, still fed by the deployment's variables.
 - **Check:** `scripts/ci/generic/check-no-endpoint-literals.sh {webapp}/src/app {webapp}/src/environments
-  {webapp}/src/main.ts {webapp}/config/config.example.json` in the shared build.
+  {webapp}/src/main.ts {webapp}/config/config.example.json` in the shared build. A public link a person is sent to
+  (a chat, a map), the same in every deployment, passes through the project's list of hosts, `--allow-hosts <file>`.
 
 ## 5. Debugging & Reliability
 
