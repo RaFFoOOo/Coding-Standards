@@ -42,11 +42,12 @@ failures = []
 checked_jobs = 0
 
 def pr_trigger(doc):
-    """Return the pull_request trigger mapping, or None. `on:` parses as True in YAML 1.1."""
+    """Return the pull_request trigger's settings, {} when it has none, or None without the trigger.
+    `on:` parses as True in YAML 1.1, and may be a mapping, a list or one name."""
     on = doc.get('on', doc.get(True))
-    if not isinstance(on, dict):
-        return None
-    return on.get('pull_request')
+    if isinstance(on, dict):
+        return (on['pull_request'] or {}) if 'pull_request' in on else None
+    return {} if on == 'pull_request' or (isinstance(on, list) and 'pull_request' in on) else None
 
 for f in files:
     text = f.read_text()
