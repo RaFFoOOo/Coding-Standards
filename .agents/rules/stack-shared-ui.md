@@ -70,8 +70,8 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
 
 ### A card's actions: one row, no ground [STRICT]
 
-- **Every action on a card sits in its one `.card-action-bar` row** — state (a toggle) then actions,
-  destructive last (`src/styles/_card-action-bar.scss`). No second button block below the card's
+- **Every action on a card sits in its one `.card-action-bar` row** — delete first, then state (a toggle), settings,
+  edit, the drag handle last at the edge (the token package's `_card-action-bar.scss`). No second button block below the card's
   content: *Modifica* on an order card in a list is the row's ✎. An action that reaches the whole page
   — editing every detail of the order a detail page shows — is that page's call to action, below the
   last card, not an icon on one of them.
@@ -83,12 +83,36 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
   hover wash is the only fill. A glyph with no circle is the whole affordance, so it takes a text
   token (`--primary-text`, AA), never `--primary` (under 3:1).
 
+### A delete stands clear of everything [STRICT]
+
+- **16 px at least between a delete and any other control or field**, at every width: a slip beside it must land on
+  nothing.
+- **No button with words shares a delete's line.** An action on the whole group (*Add*, *Copy to every day*) goes on the
+  line below the group's rows, never at the end of one of them.
+- **Where it stands:** first in a card's row and in an edit panel's foot, so it never moves when another action appears;
+  after its fields in a list of fields.
+- Check: the browser walk opens every page and panel that holds a delete, on a phone and a desktop, and measures it.
+
+### A blocked action says why [STRICT]
+
+- **A button that is off because something is missing or wrong says what, in words, where the button is**, and the field at
+  fault says it too, in red under itself. The action bar takes the reason's text key (`blockedKey`); it has no way to turn
+  Save off without one.
+- **Off with no words is only for nothing to act on**: nothing changed, an empty selection.
+- **The reason names the missing thing** (*choose at least one language*), never *check the form*, unless several fields
+  are marked at once.
+- Check: the compiler, for a Save; `verify` breaks each form once and reads the bar.
+
 ### A row of action buttons has one layout [STRICT]
 
 One button alone is centred; two stand at the row's two edges, secondary left and primary right — the action bar,
 a dialog, a card's footer alike. **A page's calls to action** stand centred together in the token package's `.cta-row`,
-**its secondary actions** (resend, disable: never its main one) in `.page-actions`. On a phone, two that do not fit side by side each fill a line, never
-a short button stranded at the left.
+**its secondary actions** (resend, disable: never its main one) in `.page-actions`.
+
+**Every button is as wide as its words, at every width**, a very short word at least two touch targets. Only a phone's
+bottom bar and a dialog's foot stretch theirs.
+Two too long for one line of a phone stand one under the other, both as wide as the longer: `.is-stacked` on the row.
+Check: `check-design-system-use.sh` refuses a stretched `.btn` in an app's styles; the browser walk measures every button.
 
 ### On or off is a toggle; adding to a list is the action bar's [STRICT]
 
