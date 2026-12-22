@@ -63,7 +63,10 @@ build it concretely; extract on the second.
    construction of the unit under test, a forwarded input, duplicated data, a comment).
 3. If incidental sites outnumber essential ones, or any incidental group reaches **5 files**,
    schedule a refactor task (a builder, a factory, a value read at the leaf) **before** the feature.
-4. A design may not add a pattern step 3 would flag.
+4. A design may not add a pattern step 3 would flag. **Every new input on a shared component** is listed with its
+   callers and classed *variant* (the same job, done differently) or *purpose* (a different job): a purpose is its own
+   component that composes the shared parts (`AGENTS.md` *One purpose, one component*). A behaviour only one kind of
+   account may have is gated on what the server alone sets (*What an account may do…*).
 5. Record the counts in the plan's change-cost table.
 6. **Siblings.** A task that fixes a defect names the *state* that went wrong and lists, by `grep`
    (the command beside it), every other trigger of that state; one that fixes or guards a *shape*

@@ -21,5 +21,7 @@ scripts/ci/generic/check-no-endpoint-literals.sh
 scripts/ci/generic/check-backlog-taxonomy.sh
 scripts/ci/generic/check-required-tokens.sh
 scripts/ci/generic/check-design-system-use.sh
+scripts/ci/generic/check-root-overrides.sh
+scripts/ci/generic/check-workflow-cost-guards.sh
 .github/actions/publish-release-asset/action.yml
 .github/actions/fetch-release-asset/action.yml

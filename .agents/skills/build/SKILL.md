@@ -29,6 +29,8 @@ branch now — merge, never rebase, on a published branch.
 
 ## 3. Implement
 - **An operation behind a sign-in changes its AI agent tool in the same PR, or says why not** (where the project has agent tools: `project-agent-tools.md`).
+- **A new input on a shared component is a variant of its one job, or it is a second component** (`AGENTS.md` *One
+  purpose, one component*); a behaviour reserved to one kind of account is gated on what the server alone sets.
 - Follow the plan's design. **Fix, don't defer:** a gap you find on the surface or in the files the task
   touches is fixed in this task, not logged. Only an unrelated idea goes to `backlog/`.
 - **Tests only where they earn their upkeep:** server-side rules, date/time/money, database

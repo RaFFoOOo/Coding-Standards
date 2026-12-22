@@ -75,11 +75,10 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
   content: *Modifica* on an order card in a list is the row's ✎. An action that reaches the whole page
   — editing every detail of the order a detail page shows — is that page's call to action, below the
   last card, not an icon on one of them.
-- **An edited item offers ↺ immediately left of 🗑** (`OWNER_REVERT`, the owner-actions models). It
-  appears only while the item differs from what is saved (`sameEdit`, `shared/utils/inline-edit.utils.ts`)
-  and puts that item alone back where it stands. A field with no card row (a page intro, the slogan)
-  takes the same ↺ at the right of its own row, under the field. The language flags open that row at
-  the left, even under a centred intro.
+- **A block edited in its panel ends with 🗑, then ↺, then «Fatto»** (the UI library's `app-edit-panel-end`
+  in `app-edit-panel`'s foot): 🗑 first, so it never moves; ↺ appears only while the block differs from
+  what is saved (`sameEdit`, `shared/utils/inline-edit.utils.ts`) and puts that block alone back where it
+  stands. A card row outside a panel keeps ↺ immediately left of 🗑 (`OWNER_REVERT`).
 - **No resting background on the row or its controls** — a hairline above the row separates it; the
   hover wash is the only fill. A glyph with no circle is the whole affordance, so it takes a text
   token (`--primary-text`, AA), never `--primary` (under 3:1).
@@ -87,8 +86,39 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
 ### A row of action buttons has one layout [STRICT]
 
 One button alone is centred; two stand at the row's two edges, secondary left and primary right — the action bar,
-a dialog, a card's footer, a page's pair of calls to action alike. On a phone, two that do
-not fit side by side each fill a line, never a short button stranded at the left.
+a dialog, a card's footer alike. **A page's calls to action** stand centred together in the token package's `.cta-row`,
+**its secondary actions** (resend, disable: never its main one) in `.page-actions`. On a phone, two that do not fit side by side each fill a line, never
+a short button stranded at the left.
+
+### On or off is a toggle; adding to a list is the action bar's [STRICT]
+
+- **An on/off choice is `<app-toggle-field>`, never a checkbox**: its name and a one-line description at the left, the
+  switch at the right. In a form it changes nothing until Save.
+- **The search row holds search and filters only.** A list's main action (*Invite a person*) is the action bar's one
+  button; it opens the form as a page, not a panel: two surfaces fixed at the bottom cover each other.
+
+### Every wait shows itself, and one press starts one action
+
+- **The button pressed** turns a ring until the answer comes: `busy` in the action bar, `aria-busy="true"` on a `.btn`.
+  The page's other actions are off meanwhile, and the handler ignores a second press, keyboard included.
+- **The form being sent** is `[inert]`, so what is shown is what was sent; a refusal hands it back with the focus on the
+  wrong field.
+- **Anything loading** (a page, data) shows in the one `app-loading-bar` under the header.
+- **The app starting** shows `.app-starting`, never a blank page.
+
+*(unenforced — `verify` §3: slow the answers down and press three times; one request leaves)*
+
+### Managing people has one shape
+
+Every app builds these pages from the shared parts; its roles, data and server calls stay its own.
+
+- **`/admin`**: one `.link-card` per thing to manage. **`/admin/users`**: search, a read-only `.data-table--stack` (name
+  over email, roles, a status badge, a pencil), *Invite* in the action bar.
+- **A person's page**: the state, one toggle per role, then resend and disable as `.page-actions`; Save and Cancel appear
+  once a role differs. Disabling asks first and can be undone.
+- **States**: not sent (warning), invited (info), active (success), disabled (neutral).
+- **Nobody locks themselves out**: one's own owner role is locked with its reason, one's own access has no disable, and
+  the server refuses to lose the last owner.
 
 ### Mutually exclusive elements share one slot
 
@@ -235,11 +265,14 @@ It shipped twice, in two unrelated components, before it became a rule.
   and each section is an anchor that clears the header and the jumps' sticky row. Dashboards included. The jumps are
   one bar that slides in under the header once the page's header scrolls away, or when it takes keyboard focus; they
   take no room on the page, so it puts no margin around them.
-- **A page read by scrolling alternates its sections' grounds** (the token package's `.sections-alternate`, each `h2`
-  section `.content-section`): the page header stands on the page's ground, so the first section after it takes the
-  tint, the next the page's ground, and so on. Home, About,
-  Info, Privacy, a join page and a record's profile do; a list with its filters, a form and a dashboard stay on one
-  ground. A page never paints a section's ground by hand.
+- **A page read by scrolling alternates its sections' grounds** (the token package's `.sections-alternate`, every
+  section `.content-section`, titled or not): the first under the page's title on the theme's tint, the next on the
+  page's, edge to edge, with the theme's room around each (`--band-pad-y`). A story sets a paragraph beside its photo on
+  a desktop (`.paragraphs--side-by-side`). Home, About, Contact, Privacy and a join page do; a list with its filters, a
+  form and a dashboard stay on one ground. A page never paints a section's ground by hand.
+- **A section of a page read by scrolling enters as it scrolls into view** (`appRevealOnScroll`, with
+  `[revealOff]="editMode()"` where the page is editable); the app chooses the entrance once (`provideRevealOnScroll`)
+  and its timing in the theme. A catalog, a list or a form never animates its content.
 - **A section's title is an `h2` with the shared `.section-subtitle`**, never a page's own label style; sections are
   separated as sections, never boxed into cards. **Not a section:** a hub's destination cards, a list's items, a
   catalog's groups and a record's fact cards (an order's details) keep their own titles and need no jumps.

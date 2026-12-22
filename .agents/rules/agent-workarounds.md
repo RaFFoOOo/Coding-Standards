@@ -50,6 +50,8 @@ incidents behind each entry are in the project's archive, never here.
   compiled. `touch` it, or restore with `cp`.
 - **A self-hosted runner sharing the user's home signs `az` out** after an Azure job. Never run `az`
   while one is active; afterwards ask for `! az login`. A runner in its own VM or home does not.
+- **`az rest` ignores `--subscription` for a Graph call** and answers from the default account's tenant. Check
+  the tenant before any Graph read: `az account set`, then compare `az account show --query tenantId`.
 - **`az monitor app-insights query` reads one hour** unless the CLI gets `--offset <window>` too.
 - **`DefaultAzureCredential` under EF hangs 60 s on a network with no metadata endpoint**, then fails
   `TaskCanceledException`. Set `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` for local `dotnet ef`.

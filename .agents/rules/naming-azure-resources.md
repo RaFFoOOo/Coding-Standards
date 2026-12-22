@@ -59,10 +59,17 @@ A type not listed — an App Service for a future ASP.NET Core host, say — get
 or PR that proposes the resource.
 
 **Not covered by the scheme:**
-- **Authentication app registrations** (SPA sign-in, API audience) are not Azure infrastructure: they
-  live in the customer identity tenant and use functional names, `{app}-spa` and
-  `{services}-api`. Never name one `…spnNN` — that conflates an auth identity with a CD identity
-  (`stack-github-actions.md §2`).
+- **Authentication app registrations** (SPA sign-in, API audience, an AI agent's client) are not Azure
+  infrastructure: they live in the sign-in tenant, which has no region, subscription or resource group,
+  so they take a functional name, `{brand}-<purpose>-<env>`:
+  - `<purpose>` — `spa`, `api`, or `agent-<client>` (e.g. `agent-claude`);
+  - `<env>` — spelled out, `dev` or `prod`: the scheme's one-letter `d`/`p` exist for name-length limits,
+    and these names have none;
+  - e.g. `{brand}-spa-prod`, `{brand}-api-dev`, `{brand}-agent-claude-prod`.
+
+  Never name one `…spnNN` — that conflates an auth identity with a CD identity
+  (`stack-github-actions.md §2`). A rename is safe: sign-in, tokens and user flows reference the client
+  id, never the name — but a script that finds a registration by name changes in the same PR.
 - **Monitor artifacts** — the action group and the workbook's display name — use
   `<envprefix>{prefix}-<descriptor>`, e.g. `euwp{prefix}-oncall` (`env.sh:30`). A workbook's resource
   name must be a UUID.

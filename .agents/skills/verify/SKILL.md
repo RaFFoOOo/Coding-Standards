@@ -31,6 +31,10 @@ Drive the changed flow in the browser with the console open. Any app-origin `con
 Render at **375** and **1920**: no horizontal scroll on mobile (`scrollWidth <= innerWidth`), no
 overlap, tap targets ≥ 44 px, primary action thumb-reachable; click every new interactive element;
 hover and active states visible; fonts and colours resolve to the design tokens, not literals.
+**Requests:** for each changed page, list the API requests it makes on opening and as it scrolls (the
+browser's network log, with sizes); every one must fetch something drawn on that screen
+(`stack-angular.md §3`, *A page loads only what it shows*). One that fetches what only a further
+click shows, or a whole collection for a number, fails the gate.
 **A correctness bug found here is fixed before done. A usability gap is logged to `backlog/`,
 never fixed mid-gate.**
 
