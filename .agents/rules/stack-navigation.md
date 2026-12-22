@@ -36,8 +36,8 @@ Paths are relative to `{webapp}/src/app/`. §13 answers *is it reachable?*; §13
 
 - **An address is English, whatever the interface language, and each path is written once.** A path, a
   route parameter, a query key and a fragment id are part of the address a person bookmarks, shares and
-  reads aloud to support, and outlive any one translation: `/samples/:code#analyses`, never
-  `/campioni/:codice#analisi`. Every path the app links to is one constant in `core/app-paths.ts`, read by
+  reads aloud to support, and outlive any one translation: `/orders/:id#payment`, never
+  `/ordini/:id#pagamento`. Every path the app links to is one constant in `core/app-paths.ts`, read by
   the routes, the guards, the menus and the sign-in's return address (also registered with the identity
   provider): a rename is one line plus that registration.
 

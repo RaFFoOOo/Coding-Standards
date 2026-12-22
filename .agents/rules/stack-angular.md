@@ -111,7 +111,9 @@ A CSS-hidden component still builds its DOM and fires its own requests; `@if` bu
 
 ## 3. Data Service & Mocking Strategy
 
-- **[ARCHITECT REQUIRED] Every API service has a Mock** (`BookingService` → `MockBookingService`).
+- **[ARCHITECT REQUIRED] Every API service has a Mock, and every change starts from it** (`BookingService` →
+  `MockBookingService`): the frontend always runs and is tested with no backend in place.
+  A new or changed API is drawn first in its Mock and the page built on it; the Http class follows the server.
 - **Each service switches on its own `ServiceMode`** (`'Mock' | 'Http'`, `environments/service-mode.ts:2`)
   under `services` in the deployment's runtime configuration, wired by `provideByMode` — never one global
   `useMocks` flag.
@@ -144,6 +146,24 @@ A CSS-hidden component still builds its DOM and fires its own requests; `@if` bu
   - **Exception — client-side session state may be a `Signal`:** `IAuthService.isAuthenticated`
     (the platform library's `IAuthService`). The test is ownership: server-owned →
     `Observable`, client-projected → `Signal`.
+- **[STRICT] A page loads only what it shows, and loads it progressively.** Each request fetches data the
+  page draws now: never what appears only after a further click (a dialog's details, the next page of a
+  list, a tab not open), and never a whole collection to compute one number (ask the API for the number).
+  Heavy parts arrive on their own, when they reach the screen: the page shows its header first, and each
+  chart asks for its values as it scrolls into view, holding its exact place while it waits. A shared value
+  (a count in the navigation) is asked once and refreshed by the event that changes it, never on each page
+  change.
+  - ❌ A badge that fetches a whole queue at every navigation to count it.
+  - **Check:** `verify` §3 lists each changed page's API requests, on opening and after scrolling, in the PR
+    body; each must be drawn on that screen.
+- **[STRICT] A list that can grow is paged on the server**, with its filters and sort as
+  query parameters validated there: the browser receives one page and the total, never the whole collection to
+  page, filter or sort itself. A list of a fixed, small vocabulary (the roles) is exempt.
+- **[STRICT] A response carries only what its page shows**: no field is sent so the
+  browser can filter, sort or compute what the server could. When a filter moves to the server, the fields that
+  served it leave the response in the same change.
+  - ❌ A list that sends every row's hidden fields so the browser can filter on them.
+  - **Check:** the PR body lists each changed response's fields against what the page draws.
 
 ## 3a. Runtime Configuration [STRICT]
 

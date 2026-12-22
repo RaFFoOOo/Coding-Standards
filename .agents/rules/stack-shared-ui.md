@@ -86,8 +86,39 @@ Never reserve room for the bar in a page: it publishes its height to `<main>` it
 ### A row of action buttons has one layout [STRICT]
 
 One button alone is centred; two stand at the row's two edges, secondary left and primary right — the action bar,
-a dialog, a card's footer, a page's pair of calls to action alike. On a phone, two that do
-not fit side by side each fill a line, never a short button stranded at the left.
+a dialog, a card's footer alike. **A page's calls to action** stand centred together in the token package's `.cta-row`,
+**its secondary actions** (resend, disable: never its main one) in `.page-actions`. On a phone, two that do not fit side by side each fill a line, never
+a short button stranded at the left.
+
+### On or off is a toggle; adding to a list is the action bar's [STRICT]
+
+- **An on/off choice is `<app-toggle-field>`, never a checkbox**: its name and a one-line description at the left, the
+  switch at the right. In a form it changes nothing until Save.
+- **The search row holds search and filters only.** A list's main action (*Invite a person*) is the action bar's one
+  button; it opens the form as a page, not a panel: two surfaces fixed at the bottom cover each other.
+
+### Every wait shows itself, and one press starts one action
+
+- **The button pressed** turns a ring until the answer comes: `busy` in the action bar, `aria-busy="true"` on a `.btn`.
+  The page's other actions are off meanwhile, and the handler ignores a second press, keyboard included.
+- **The form being sent** is `[inert]`, so what is shown is what was sent; a refusal hands it back with the focus on the
+  wrong field.
+- **Anything loading** (a page, data) shows in the one `app-loading-bar` under the header.
+- **The app starting** shows `.app-starting`, never a blank page.
+
+*(unenforced — `verify` §3: slow the answers down and press three times; one request leaves)*
+
+### Managing people has one shape
+
+Every app builds these pages from the shared parts; its roles, data and server calls stay its own.
+
+- **`/admin`**: one `.link-card` per thing to manage. **`/admin/users`**: search, a read-only `.data-table--stack` (name
+  over email, roles, a status badge, a pencil), *Invite* in the action bar.
+- **A person's page**: the state, one toggle per role, then resend and disable as `.page-actions`; Save and Cancel appear
+  once a role differs. Disabling asks first and can be undone.
+- **States**: not sent (warning), invited (info), active (success), disabled (neutral).
+- **Nobody locks themselves out**: one's own owner role is locked with its reason, one's own access has no disable, and
+  the server refuses to lose the last owner.
 
 ### Mutually exclusive elements share one slot
 
