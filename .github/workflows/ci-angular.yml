@@ -50,12 +50,33 @@ jobs:
   push-scope:
     if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true'
     uses: ./.github/workflows/shared-push-scope.yml
+    permissions:
+      contents: read
+      actions: read
     with:
+      tested-job: validate-build
       prefixes: >-
         ${{ vars.ANGULAR_SCOPE_PREFIXES ||
             'lc-webapp/ docs/uat/ package.json package-lock.json
              .github/workflows/ci-angular.yml .github/workflows/shared-build-angular.yml
              .github/workflows/shared-push-scope.yml' }}
+      runner: ${{ github.event.inputs.runner == 'self-hosted' && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+
+  # The walk's own scope: it reads the app, not the UAT documents. One scope per gated job (rule 5 of
+  # check-workflow-cost-guards.sh), so a change to a document alone never boots a browser.
+  walk-scope:
+    if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true'
+    uses: ./.github/workflows/shared-push-scope.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      tested-job: Live smoke walk
+      tested-step: Run the live smoke walk
+      prefixes: >-
+        ${{ vars.ANGULAR_WALK_SCOPE_PREFIXES ||
+            'lc-webapp/ package.json package-lock.json
+             .github/workflows/ci-angular.yml .github/workflows/shared-push-scope.yml' }}
       runner: ${{ github.event.inputs.runner == 'self-hosted' && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
 
   validate-build:
@@ -88,7 +109,7 @@ jobs:
   # too, where a browser download and a dev-server boot are pure cost. Runs in parallel with the
   # build (no `needs:`) — it builds its own bundle via `ng serve` and shares nothing with it.
   smoke-walk:
-    needs: push-scope
+    needs: walk-scope
     # Job-gated on SCOPE, step-gated on `RUN_WALK` (draft, or not targeting the default branch).
     #   scope=false means no file this job reads changed, e2e/ included — the type-check below
     #     cannot newly fail, so skipping the whole job loses nothing.
@@ -98,7 +119,7 @@ jobs:
     # protection on this plan, verified 2026-09-13); if that ever changes, a skipped job may need a
     # companion that always reports (stack-github-actions.md §1).
     name: Live smoke walk
-    if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true' && needs.push-scope.outputs.touched != 'false'
+    if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true' && needs.walk-scope.outputs.touched != 'false'
     runs-on: ${{ github.event.inputs.runner == 'self-hosted' && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
     concurrency:
       group: smoke-walk-${{ github.ref }}

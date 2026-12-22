@@ -51,7 +51,11 @@ jobs:
   push-scope:
     if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true'
     uses: ./.github/workflows/shared-push-scope.yml
+    permissions:
+      contents: read
+      actions: read
     with:
+      tested-job: build-and-test
       prefixes: >-
         ${{ vars.BACKEND_SCOPE_PREFIXES ||
             'lc-services/ scripts/ci/check-schema-drift.sh
