@@ -281,6 +281,13 @@ block the sheet's touch and scroll.
 
 It shipped twice, in two unrelated components, before it became a rule.
 
+### A panel that blocks the page darkens it; one that leaves it usable leaves it clear [STRICT]
+
+Every sheet, dialog or menu the reader must close first lays the same ground over the page, `var(--scrim)`: never an
+amount of its own, never a blur. A panel beside which the page still works (an edit panel, a dropdown) lays nothing. Only a
+photo or a video opened full screen stands on its own near-black. **Check:** the design system's `npm run measure` reads the
+page behind each of its panels; a panel an app draws itself is kept by review.
+
 ### A page a reader never gets lost in [STRICT]
 
 - **Every tenant's public Home ends with `<app-share-link>`** (the UI library's `share-link`), sharing the tenant's
