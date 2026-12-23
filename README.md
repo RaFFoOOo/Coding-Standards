@@ -20,6 +20,7 @@ The most important configurations live in directories intended for the AI Agent:
 | `.agents/skills/` | **Skills.** `plan`, `build`, `verify`, `close`, `review`, `ops`, `sync-templates`: numbered checklists of at most 8 KB. |
 | `.agents/standards-manifest.txt` | **The shared set.** Exactly the files `sync.sh` merges between the hub and a project. |
 | `.claude/rules`, `.claude/skills` | **Links** to the two `.agents/` folders: Claude Code reads only under `.claude/`. |
+| `scripts/entra/` | **The sign-in tenant, by script.** Registrations, settings, inviting and removing people; the names stay in each project. |
 | `scripts/standards/sync.sh` | **The sync.** A three-way merge of the shared set, in either direction. |
 | `.github/workflows/` | **CI/CD Pipelines.** Automated build, test, and deployment definitions using GitHub Actions. |
 

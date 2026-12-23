@@ -25,3 +25,5 @@ scripts/ci/generic/check-root-overrides.sh
 scripts/ci/generic/check-workflow-cost-guards.sh
 .github/actions/publish-release-asset/action.yml
 .github/actions/fetch-release-asset/action.yml
+.github/actions/deploy-static-web-app/action.yml
+scripts/entra/*
