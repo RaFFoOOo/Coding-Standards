@@ -40,8 +40,6 @@ that is correct, maintainable and reusable, improving project by project.
 
 | Rule | Statement | Check |
 |---|---|---|
-| **Access Modifiers** | `public` only for external consumers, `protected` for inheritance, `private` for everything else. | *(unenforced)* |
-| **The "Clean Surface" Rule** | A public method validates and delegates to private methods; it never calls another public method of the same instance. | *(unenforced)* |
 | **The "Data-Driven State" Rule** **[STRICT]** | Behaviour is driven by explicit properties, enums or configuration, never by matching UI text or i18n keys. | ESLint `no-restricted-syntax` on `label`/`labelKey` comparisons |
 | **Zero Redundancy (DRY)** | Logic is never repeated; extract to a private method or a static utility. | the change-cost audit in `review` step 2 |
 | **Design for replaceable parts** | Depend on abstractions the container builds; put every third-party or infrastructure dependency behind an interface you own; keep the transport boundary thin; hide collaborators behind a named read-only projection; separate fetching from owning state. Language forms: `stack-dotnet-core.md §2`, `stack-angular.md §2a/§3`, `stack-dotnet-data.md §3`. | ESLint `no-restricted-imports` boundary: `core/` never imports `shared/`, `shared/` never imports a `core/` service class; otherwise *(unenforced)* |
@@ -77,7 +75,6 @@ that is correct, maintainable and reusable, improving project by project.
 |---|---|---|
 | **Context-Economy in Tooling** | A command with no output change for 60 s is stopped, its tail read, the cause reported, never blindly retried. Verbose output goes to a file and only the relevant slice is read; read the minimal slice of a file; right-size the model and the test scope; spawn a sub-agent only when the Tech Lead asks. | *(unenforced)* |
 | **Match the verification battery to what the diff can BREAK** **[STRICT]** | Comment- or doc-only: compile both stacks and lint, nothing else. Logic: targeted specs plus the compile; full suites only for shared changes or what CI cannot cover. Never re-run locally what CI runs anyway. Third-party fetches stay out of the critical path. | `shared-push-scope.yml` scopes each CI job to its inputs |
-| **Agent-Specific Workarounds** | Environment traps live in `.agents/rules/agent-workarounds.md`, never in memory or chat. | *(unenforced)* |
 
 ## 5. Naming Conventions
 
@@ -90,8 +87,6 @@ that is correct, maintainable and reusable, improving project by project.
 
 | Rule | Statement | Check |
 |---|---|---|
-| **Public APIs** | Every public method has a brief doc comment: purpose, parameters, return. | *(unenforced)* |
-| **Private Logic** | Comment only what the code cannot say; names do the rest. | *(unenforced)* |
 | **Comments are simple, efficient, and explain what the code cannot** **[STRICT]** | A comment states the concept, never a reference (no sprint, ticket, PR, SHA, path or document pointer); never restates the line below it; matches the file's idiom; no density target. Why a thing was done goes to `DECISIONS.md` or the PR body. | `check-comment-references.sh`: a ratchet, so references may fall and never rise |
 | **TODOs** **[STRICT]** | A `TODO` says what is missing and when it matters, in words. A comment may not carry a commitment — deferred work is a `backlog/` entry or it is not deferred. | `check-todo-sprint-tags.sh`; `check-backlog-taxonomy.sh` (the entry it must become) |
 
