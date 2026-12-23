@@ -77,7 +77,7 @@ Compile both stacks (`ngc -p tsconfig.app.json --noEmit`, `dotnet build`) and `n
 specs for what changed. Full suites only for a shared change or what CI cannot cover.
 Open the PR into the **sprint branch** (squash merge) — or `main` for standalone work. Body: first
 the rules applied (step 1), then what changed and why in five lines, the numbers, the mutation run
-if any, prune candidates, the review-pass count. Subscribe to the PR and drive it to green; a red check is work now, never
+if any, prune candidates, how many self-critical passes were made and what the last one found. Subscribe to the PR and drive it to green; a red check is work now, never
 "waiting on review". Merge only after the Tech Lead approves.
 
 ## 8. When the Tech Lead is away

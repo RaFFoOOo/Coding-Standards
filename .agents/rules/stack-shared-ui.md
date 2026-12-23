@@ -30,15 +30,14 @@ predates this rule. Every row is a defect that reached a preview past every gate
 | A hint under a control | `grep -rn "form-hint" <tokens>/base/_forms.scss` | `.form-hint` as a child of the field it describes, with `aria-describedby` on the `<input>`, not the wrapper. |
 | An empty state, badge, dropdown or overlay | §4 and §11 below | The existing primitive. |
 | Photos an owner adds, removes, reorders or replaces | `grep -rn "app-media-strip" src/app --include=*.html` | `<app-media-strip>`, never a new list of thumbnails with its own upload button (§4 *Photos edited in place are one list of rows*). Photos that are a record to look at rather than page content are `<app-photo-carousel>`: a tap opens one full screen (`<app-lightbox>`), ✎ edits them in the same strip. A cap on how many is the strip's `max`. |
-| An alignment, spacing or rhythm rule added to an existing stylesheet | `grep -n "on purpose\|deliberately\|INTERNALLY\|not on desktop\|stays" <that file>.scss` | The decision already recorded there — contradicting it is a regression that passes every gate. The weakest row, since it resolves to prose a reader must weigh; it stays because the check is one grep. |
 
 **Two silent traps:**
 
 1. **A class that matches nothing looks exactly like one that works** — lint, `ngc` and the unit suite
    stay green. Only a computed-style assertion on a real build catches it: add `getComputedStyle` /
    `getBoundingClientRect` to the smoke walk, not a "does it render" check.
-2. **Is the partial global?** Read `src/styles.scss`'s `@use` list: `_forms`, `_buttons`, `_status-badge` need
-   no `@use`; `_shared-sections` (`.page-header`, `.section-title`, `.intro-text`) does.
+2. **Is the partial global?** `.page-header`, `.section-title` and `.intro-text` come from `_shared-sections`, which is
+   not: `stack-css.md` *Encapsulation*.
 
 **Placing a shared component somewhere new, re-check its assumptions there.** `<app-action-bar>` is fixed
 at the screen's bottom at every width, above the phone's bottom nav (`bottom: var(--mobile-nav-total)`),
@@ -300,7 +299,7 @@ It shipped twice, in two unrelated components, before it became a rule.
 - **A section's title is an `h2` with the shared `.section-subtitle`**, never a page's own label style; sections are
   separated as sections, never boxed into cards. **Not a section:** a hub's destination cards, a list's items, a
   catalog's groups and a record's fact cards (an order's details) keep their own titles and need no jumps.
-- **Action and navigation buttons are centred.** A link that takes the reader somewhere is a button
+- **A link that takes the reader somewhere is a button**
   (`btn btn--outline`), at least a touch target tall; a name inside content stays a text link.
 - **Editing is entered from the header's ✎** (the platform's `EditModeService` + `EditableSurfaceService`, the UI
   library's `shell-edit-toggle`) on a route that declares `editableSurface`; Save and Cancel are the action bar's.

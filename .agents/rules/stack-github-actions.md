@@ -101,12 +101,13 @@ a person keeps one account (one `oid`) everywhere, and roles stay in each enviro
 
 ## 3. Secret & Variable Scope
 
-The naming schema and the CI/CD split are `AGENTS.md §5`; this is only where they live in GitHub.
+**Names:** a secret is `<CI|CD>_AZURE_<STA|SWA>_<NAME>`, leaving out a segment that does not apply; a variable is plain
+`UPPER_SNAKE_CASE`.
 
 - **A secret both CI and CD need is registered twice:** `CI_AZURE_<RESOURCE>_<NAME>` at repository
   level (a PR workflow cannot read environment secrets) and `CD_AZURE_<RESOURCE>_<NAME>` on the
   environment. Document the split in `README.md`.
-- **Variables carry no `CI_`/`CD_` prefix** — the environment scopes them.
+- **Variables carry no `CI_`/`CD_` prefix**: the GitHub environment scopes them.
 
 ### `DISABLE_PIPELINES_FOR_TEMPLATE` [STRICT]
 - **Every app workflow's jobs are guarded with `if: vars.DISABLE_PIPELINES_FOR_TEMPLATE != 'true'`**
