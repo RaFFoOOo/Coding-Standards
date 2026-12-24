@@ -39,7 +39,7 @@ at the end, so a migration deletes that section and nothing else.
   `ProblemDetails` / `4xx`. Never assume a request came through the frontend. Parameterized queries
   (A03) make a filter injection-safe; they do not replace validating its shape.
   - **Idiom:** an inline static validator returning the first error or `null`
-    (`Http/TenantConfigUpdateValidator.cs:16`); a single scalar gets a route constraint (`{id:guid}`)
+    (`{Backend}.Domain/Services/Tenants/TenantConfigUpdateValidator.cs`); a single scalar gets a route constraint (`{id:guid}`)
     or an inline guard. No validation library unless the project's `DECISIONS.md` records one.
 - **CORS and rate limiting are least-privilege** on every public-facing API.
 

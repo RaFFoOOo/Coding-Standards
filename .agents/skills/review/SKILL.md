@@ -76,7 +76,7 @@ the previous review's items repeated. Without this section the review is not tru
 
 ## 8. Lessons — one entry a month
 Add `## <Month YYYY>` to `LESSONS_LEARNED.md`: each lesson in three lines, and **the rule, skill
-or guard it became** — or *"none, because …"*. A lesson that reached no rule changes nothing.
+or guard it became**, one that exists, or its `backlog/` entry — or *"none, because …"*. "Proposed" is not an answer.
 Then `bash scripts/ci/generic/check-log-size.sh`; rotate whichever file is over.
 
 ## 9. Synthesis
@@ -84,5 +84,6 @@ Then `bash scripts/ci/generic/check-log-size.sh`; rotate whichever file is over.
 5. Self-criticism · 6. Strategic ideas with cost and target · 7. Recommendations for the rules and
 skills, with permission to prune · 8. Roadmap table · 9. Open questions for the Tech Lead, each
 with options · 10. Appendix: every command and file cited.
-No generic advice, no padding, no softened finding. **Every Tech-Lead decision on the PR becomes a
-`backlog/` entry or a plan task in the same resolution pass** — prose in a review is not a decision.
+No generic advice, no padding, no softened finding. **Every finding with a target has its
+`backlog/` entry in the review's own PR, and every Tech-Lead decision on it becomes an entry or a plan task in the same
+resolution pass** — prose in a review is not a decision.

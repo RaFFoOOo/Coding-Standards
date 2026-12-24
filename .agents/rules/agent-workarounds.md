@@ -77,6 +77,7 @@ incidents behind each entry are in the project's archive, never here.
 
 - **A structured-question dialog hides the text written just before it.** Put the context the
   answer needs inside the question itself, and give findings in plain text in a turn of their own.
+- **Plan mode lets an agent write one file, the plan.** An answer to the user still goes in the conversation.
 - **A chat keeps the tool list it started with.** After a deploy that adds tools, test in a new chat;
   read the server's request log before suspecting the server.
 
