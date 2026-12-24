@@ -1,0 +1,71 @@
+---
+paths:
+  - "**/staticwebapp.config.json"
+  - ".github/workflows/*deploy*"
+  - ".github/workflows/*swa*"
+  - ".github/actions/deploy-static-web-app/**"
+  - "infra/azure/**"
+  - "scripts/azure-setup/**"
+---
+
+# Azure Static Web Apps — hosting rules
+
+Each number was measured on a Free app in West Europe with a .NET 10 isolated API, unless a line says otherwise.
+
+## 1. Which API: the managed one, or a Function App of its own
+
+| | Managed functions | Separate Function App |
+|---|---|---|
+| Cost and parts | none, one resource, one address | a Function App, its storage, CORS |
+| Triggers | HTTP only: no timer, no queue | all |
+| Identity | none: a secret is an app setting | managed identity, Key Vault |
+| A request may take | 45 s, says Microsoft | the plan's limit |
+| The caller's token | in a header of your own (§2) | `Authorization` |
+| A preview | gets its own copy of the API | calls the one there is |
+
+- **Managed functions suit an API that only answers requests and holds few secrets.** One timer, one queue or one resource reached by
+  identity decides for the Function App.
+- **Keep the way out open:** the token's header and the API's address are configuration on both sides, so moving changes no code.
+
+## 2. What the platform does to a request [STRICT]
+- **`Authorization` is replaced** by a token of the platform's on every call to the managed API. Send the user's in a header of your own,
+  such as `X-Custom-Authorization`: 1,929 characters arrived unchanged. An API that read `Authorization` would check the wrong token.
+- **The caller's address is the second entry from the end of `X-Forwarded-For`**, with its port. The first is whatever the caller wrote:
+  a rate limit keyed on it is no limit.
+- **Several copies of the API run at once**, two under light use. A lock, a counter or a cache in memory holds for one copy: a rule that
+  must hold for everyone belongs to the system that does the work.
+
+## 3. Previews [STRICT]
+- **A preview receives production's app settings**, secrets included. The API cannot know where it runs from a setting: the deploy
+  writes the environment into the package (`-p:DeployEnvironment=…`), and only a package stamped `production` may touch the real world.
+- **A named environment keeps its address** (`deployment_environment: preview`); a `pull_request` run gets a new one each time, which
+  a sign-in registration cannot list.
+- **The artifact's name carries the stamp**, so a deploy cannot take another environment's package, and the check after it reads the
+  stamp back from the live API.
+
+## 4. The first call
+| The API | First call | The next ones |
+|---|---|---|
+| just deployed | 3.4 to 4.0 s | 0.18 s |
+| 30 minutes idle | 1.9 s | 0.2 s |
+
+Nothing can keep a managed API awake: it has no timer. Load what the page needs on opening, so the wait never falls on the tap.
+
+## 5. Headers and sign-in
+- **`staticwebapp.config.json` sets the headers of the pages**, the API sets its own. Serve `/config.json` with `no-store`.
+- **Let the app's own page into its own frame**: `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`, and `frame-src 'self'` with the
+  sign-in's address. MSAL renews a session in a hidden frame that comes back to the app; refused, whoever returns after 24 hours waits
+  10.4 s and signs in by hand.
+- **Exclude files from the fallback** (`navigationFallback.exclude`), so a missing script is a 404 and not the app's page.
+
+## 6. Deploying
+- **`.github/actions/deploy-static-web-app`** uploads a built app, its whole `config.json` and, when there is one, a published API. It
+  stops when the API's hidden `.azurefunctions/` is missing: the host would start and find no function.
+- **One deployment token opens every environment.** A workflow that may deploy a preview could deploy production: decide the
+  environment by one expression that only a push to `main` turns into `production`.
+- **After the upload, ask the site** until the new version answers: files spread for some seconds, during which a new one can be a 404.
+- **A deploy without an API does not switch the old one off at once:** it still answered minutes later, while Azure listed no function.
+- **On a Mac with Apple silicon the SWA CLI's uploader does not run:** use Microsoft's image, `mcr.microsoft.com/appsvc/staticappsclient`, on
+  `linux/amd64`.
+- **West Europe is the only European region and takes no new customer.** A tenant that already has resources there is served; a new one is
+  refused when it creates the first resource (`https://aka.ms/locationineligible`). Check before planning a new subscription.

@@ -1,0 +1,59 @@
+name: Deploy to Azure Static Web Apps
+description: Puts a built web app, its /config.json and, when there is one, its built API on one environment of a Static Web App.
+
+inputs:
+  app-folder:
+    description: 'The built web app, staticwebapp.config.json included, relative to the repository.'
+    required: true
+  api-folder:
+    description: 'The published managed API, relative to the repository. Empty: only the pages are deployed, and an API already there can go on answering for some minutes.'
+    required: false
+    default: ''
+  config:
+    description: 'The whole content of /config.json, which the app reads at startup. Nothing in it is secret: every visitor can read it.'
+    required: true
+  environment:
+    description: 'production, or the name of a preview environment, which keeps its address from one deploy to the next.'
+    required: true
+  deployment-token:
+    description: "The Static Web App's deployment token. One token opens every environment."
+    required: true
+
+outputs:
+  url:
+    description: 'The address of what was deployed.'
+    value: ${{ steps.deploy.outputs.static_web_app_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check the folders and write config.json
+      shell: bash
+      env:
+        APP: ${{ inputs.app-folder }}
+        API: ${{ inputs.api-folder }}
+        CONFIG: ${{ inputs.config }}
+        ENVIRONMENT: ${{ inputs.environment }}
+      run: |
+        set -euo pipefail
+        [[ -n "$ENVIRONMENT" ]] || { echo "::error::no environment given: an empty one would mean production"; exit 1; }
+        for file in index.html staticwebapp.config.json; do
+          [[ -f "$APP/$file" ]] || { echo "::error::$APP/$file is missing"; exit 1; }
+        done
+        # Without this hidden folder the host starts, finds no function and answers 404 to everything.
+        [[ -z "$API" || -d "$API/.azurefunctions" ]] || { echo "::error::$API/.azurefunctions is missing"; exit 1; }
+        jq -e 'type == "object"' <<< "$CONFIG" > /dev/null || { echo "::error::config is not a JSON object"; exit 1; }
+        printf '%s\n' "$CONFIG" > "$APP/config.json"
+
+    - name: Deploy
+      id: deploy
+      uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9   # v1
+      with:
+        action: upload
+        azure_static_web_apps_api_token: ${{ inputs.deployment-token }}
+        app_location: ${{ inputs.app-folder }}
+        api_location: ${{ inputs.api-folder }}
+        output_location: ''
+        skip_app_build: true
+        skip_api_build: true
+        deployment_environment: ${{ inputs.environment != 'production' && inputs.environment || '' }}
