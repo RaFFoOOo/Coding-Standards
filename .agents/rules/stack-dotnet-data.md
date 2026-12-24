@@ -45,8 +45,8 @@ persisted field costs here:
   `{Backend}.DataAccess/Migrations/20260726150958_BackfillThemeSettingsPrimaryText.cs` (`JSON_MODIFY`,
   keyed by `TenantId`). Every value in a backfill is the computed output of the derivation function,
   never a mockup's illustrative table.
-- **A full-replace update wipes a field its request does not carry.** `ConfigurationFunction.MergeTheme`
-  (`{Backend}.Functions/Http/ConfigurationFunction.cs:174`) rebuilds `ThemeSettings` on every owner
+- **A full-replace update wipes a field its request does not carry.** `SiteTheme.From`
+  (`{Backend}.Domain/Services/Tenants/SiteTheme.cs`) rebuilds `ThemeSettings` on every owner
   save, so a `required` field missing from `ThemeSettingsUpdateRequest` is lost. Derive it there, as
   `PrimaryText` is, or it cannot be a persisted field.
 

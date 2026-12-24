@@ -8,7 +8,8 @@ description: Prove a change before its PR and at the sprint gate — quick scan,
 The result goes in the **PR body** as a `STATUS: PASS` block (§8) — never a `QA_REPORT.md` file.
 
 ## 1. Quick scan — on the changed files
-1. Runtime errors, null paths, unhandled edge cases? Do calculations and data flows agree?
+1. Runtime errors, null paths, unhandled edge cases? Do calculations and data flows agree? A correction about time or
+   the network was seen working in a browser against a slow server.
 2. Re-renders, missing `OnPush`, waterfall subscriptions?
 3. Unsanitised input, exposed secret, missing error handling?
 4. Methods over ~30 lines, duplicated logic, a file crossing 200 lines?

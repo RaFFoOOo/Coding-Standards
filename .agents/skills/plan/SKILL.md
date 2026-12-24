@@ -72,6 +72,7 @@ build it concretely; extract on the second.
    (the command beside it), every other trigger of that state; one that fixes or guards a *shape*
    (a constructor, a fixture, a forwarded input) lists every sibling of the shape. A row without that
    list is not sized: a fix for one trigger fixes one.
+7. **Retiring a tool:** its users outside the repository are named, and the Tech Lead confirms them, first.
 
 ## 7. Mockup Gate — every task with a UI half
 File: `mockup_sprint_<N>_<slug>.md` at the root (archived at close). It must carry:
