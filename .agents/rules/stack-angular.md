@@ -240,6 +240,25 @@ The Angular form of `AGENTS.md §3` *Config Separation*: one bundle, every deplo
 
 - **Code is organised by business feature** — `features/<feature>/` holds its components, services and
   models — not by technical type.
+- **[STRICT] A feature never imports from another feature** (`AGENTS.md §2`). A part two pages show goes to
+  `shared/`, a rule or a state two pages need goes to `core/`, and a section only one page shows lives in that
+  page's folder. The folders are read when the linter starts, so a new feature is covered without an edit:
+  ```js
+  // Import boundary between features: each folder of features/ may import from core/ and shared/, never from a sibling.
+  const FEATURES = readdirSync(`${__dirname}/src/app/features`, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  // …in defineConfig([ ])
+  ...FEATURES.map((feature) => ({
+    files: [`src/app/features/${feature}/**/*.ts`],
+    ignores: ["**/*.spec.ts", "**/*.testing.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{
+        regex: `^(\\.\\./)+(features/)?(${FEATURES.filter((other) => other !== feature).join("|")})(/|$)`,
+        message: "A feature may not import from another feature: move what both need to shared/ or core/.",
+      }] }],
+    },
+  })),
+  ```
 - **File names are kebab-case** (`user-profile.component.ts`).
 - **A feature folder exposes its public API through an `index.ts` barrel**, so nothing imports deep into
   it. Today 1 of 15 feature folders has one (`features/fallback/index.ts`); the other 14 are logged in
