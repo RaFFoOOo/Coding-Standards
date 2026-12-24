@@ -24,6 +24,7 @@ the two project sections below.
 ### Skills Available
 | Command | Purpose |
 |---|---|
+| `/new-project` | Start a project from a brief: questions, facts, choices with their cost, repository, Azure, sign-in. The hub only |
 | `/plan` | Open a sprint: branch and draft PR, sized tasks, change-cost pass, Mockup Gate, approval |
 | `/build` | Implement one approved task: task branch, atomic commits, PLAN row marked, PR |
 | `/verify` | Prove a change: quick scan, console, viewports, a11y, backend, performance, the walk |
