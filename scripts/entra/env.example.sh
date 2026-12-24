@@ -22,5 +22,6 @@
 # --- invite-user.sh
 : "${GOOGLE_SIGN_IN:=missing}"              # `ready` once Google is set up as an identity provider of the tenant
 : "${INVITE_URL:=}"                         # where an invited person lands
+: "${INVITE_MAIL:=true}"                    # false: Microsoft writes to nobody, the administrator sends the app's link
 : "${INVITE_LANGUAGE:=en-US}"
 : "${INVITE_MESSAGE:=You are invited to use the app.}"   # no straight apostrophe: bash 3.2, a Mac's own, cannot read one here
