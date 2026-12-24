@@ -23,5 +23,8 @@ scripts/ci/generic/check-required-tokens.sh
 scripts/ci/generic/check-design-system-use.sh
 scripts/ci/generic/check-root-overrides.sh
 scripts/ci/generic/check-workflow-cost-guards.sh
+scripts/ci/generic/check-pr-title.sh
+scripts/ci/generic/check-new-dependency.sh
+scripts/ci/generic/check-contract-comments.sh
 .github/actions/publish-release-asset/action.yml
 .github/actions/fetch-release-asset/action.yml

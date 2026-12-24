@@ -76,8 +76,8 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
 
 ### One content column, one alignment grammar [STRICT]
 
-- **A page is as wide as the header's row** (`--measure-chrome`). Its text starts `--section-pad-x` inside the row on
-  every page, so the column is `--measure-content` and a page container padded with `--section-pad-x` caps at
+- **A page is as wide as the header's row** (`--measure-chrome`). Its text starts `--section-pad-x` (24 px on a phone)
+  inside the row on every page, under the logo, so the column is `--measure-content` and a page container padded with `--section-pad-x` caps at
   `--measure-page`. The token package sets them. A section's ground (`stack-shared-ui.md`, *A page read by scrolling
   alternates*) runs to the view's edges and moves no text. A page never adds a wider container of its own, and a
   component that renders inside a page never brings a second page wrapper (`.owner-workspace`) — that pads the
@@ -90,9 +90,7 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
   `--section-pad-top`, so every page without one does too.
 - **Short free text is centred:** titles, intros, one- or two-line notes, empty states.
 - **An interactive component keeps its text left and its actions right or below.** This covers
-  cards, forms, list rows and any control a user acts on. **A button is as wide as its words**; only a phone's
-  bottom bar and a dialog's foot stretch theirs.
-- **A phone's page edge is the header's** (`--section-pad-x`, 24 px): content starts under the logo.
+  cards, forms, list rows and any control a user acts on. A button's width: `stack-shared-ui.md` *A row of action buttons*.
 - **Check it** by the left edge of every visible block below the title — photo, card, list row, filter bar — against
   the container's content box, and the centre of every paragraph and form against the column's, on two tenants whose
   fonts differ in width, at desktop and at 375. A container check alone passes while the blocks inside it drift. The
@@ -119,7 +117,7 @@ about styling lands here. Paths are relative to `{webapp}/src/`.
 - **[STRICT] Before adding an alignment, spacing or rhythm rule to an existing stylesheet, grep it for
   the decision already recorded there:**
   `grep -n "on purpose\|deliberately\|INTERNALLY\|not on desktop\|stays" <that file>.scss`. A rule
-  contradicting one is a regression, and it passes every gate. Full inventory: `stack-angular.md §4a`.
+  contradicting one is a regression, and it passes every gate. Full inventory: `stack-shared-ui.md §4a`.
 - **[STRICT] Component style budget: 8.5 kB warning, 10 kB error** (`anyComponentStyle`,
   `{webapp}/angular.json:55`). A partial loaded with `@use` counts against its host component, so:
   - shared visual styles for a base element (colour, transition, border, typography) live once in the
