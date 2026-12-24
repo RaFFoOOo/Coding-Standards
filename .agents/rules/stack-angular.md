@@ -200,8 +200,7 @@ The Angular form of `AGENTS.md §3` *Config Separation*: one bundle, every deplo
   destroyed (`core/services/order/order-state.service.ts:169`). Anything with a real `DestroyRef` — a
   component, a component-scoped controller — combines both:
   `.pipe(take(1), filter(Boolean), takeUntilDestroyed(this.destroyRef))`. Reference: the confirm-dialog
-  subscriptions in `features/services/services-inline-edit.controller.ts` and
-  `features/catalog/catalog-grid-edit.coordinator.ts`.
+  subscriptions in `ServicesInlineEditController` and `CatalogGridEditCoordinator`.
 - **[STRICT] A route param becomes a signal through `toSignal()` at the field**, never `.subscribe()` +
   `.set()`:
   ```typescript
