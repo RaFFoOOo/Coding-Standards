@@ -16,6 +16,17 @@ Format:
 
 ---
 
+## 2026-12-24 — Starting a project is a skill, and it stays in the hub
+
+**Context:** four projects began the same way, each from a conversation, and the later ones met again what an earlier one had already found: a region
+that refuses a new customer, a sign-in that sends codes, a tier a subscription cannot have.
+**Decision (Tech Lead):** the `new-project` skill, with the choices, their costs and their traps in a file of its own.
+- **It asks and does not assume:** the four differ in host, language, data and sign-in. They share the rules and the way of working.
+- **It is not in the manifest:** a project needs it once, before it exists. The skill deletes itself from the new repository.
+- **It copies no code.** A scaffold drifts from the projects it came from; a sibling's current file does not.
+
+**Consequences:** a trap found while starting a project is added to `choices.md`, or the next project meets it again.
+
 ## 2026-11-21 — The hub syncs into the projects by hand, one command, never by itself
 
 **Decision:** the Tech Lead. `scripts/standards/sync-projects.sh`, run in the hub after a merge, opens one PR per

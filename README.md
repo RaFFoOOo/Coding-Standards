@@ -33,7 +33,10 @@ agent can read. Claude Code reads rules and skills only under `.claude/`, so `.c
 `{services}`, `{Backend}`, …); each project maps them to its own values in its `CLAUDE.md`.
 
 ### Starting a new project
-Use **"Use this template"** on GitHub. Then fill in the placeholder table in `CLAUDE.md`, add
+In a checkout of the hub, run the **`new-project`** skill with a brief: what it is, its constraints, its monthly budget. It asks what
+is missing, proposes hosting, sign-in and data with their cost, and creates nothing before you approve.
+
+By hand: **"Use this template"** on GitHub. Then fill in the placeholder table in `CLAUDE.md`, add
 `scripts/standards/project-terms.txt` (the words that identify the project), and run the first sync
 from the hub to record the hub commit you started from:
 
