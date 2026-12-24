@@ -259,9 +259,6 @@ The Angular form of `AGENTS.md §3` *Config Separation*: one bundle, every deplo
   })),
   ```
 - **File names are kebab-case** (`user-profile.component.ts`).
-- **A feature folder exposes its public API through an `index.ts` barrel**, so nothing imports deep into
-  it. Today 1 of 15 feature folders has one (`features/fallback/index.ts`); the other 14 are logged in
-  `backlog/frontend.md`. The `core/services/*` folders already have theirs.
 
 ## 10. Multi-Tenant Architecture [STRICT]
 
