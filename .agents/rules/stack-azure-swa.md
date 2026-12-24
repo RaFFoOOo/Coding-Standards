@@ -18,7 +18,7 @@ Each number was measured on a Free app in West Europe with a .NET 10 isolated AP
 |---|---|---|
 | Cost and parts | none, one resource, one address | a Function App, its storage, CORS |
 | Triggers | HTTP only: no timer, no queue | all |
-| Identity | none: a secret is an app setting | managed identity, Key Vault |
+| Identity | none: a secret travels in the package (§3) | managed identity, Key Vault |
 | A request may take | 45 s, says Microsoft | the plan's limit |
 | The caller's token | in a header of your own (§2) | `Authorization` |
 | A preview | gets its own copy of the API | calls the one there is |
@@ -40,6 +40,10 @@ Each number was measured on a Free app in West Europe with a .NET 10 isolated AP
   writes the environment into the package (`-p:DeployEnvironment=…`), and only a package stamped `production` may touch the real world.
 - **A named environment keeps its address** (`deployment_environment: preview`); a `pull_request` run gets a new one each time, which
   a sign-in registration cannot list.
+- **A secret the API needs is written into production's package by the deploy job**, one GitHub secret each, and not into app settings: a
+  package is never copied to a preview, and the deployment token cannot write settings. Write it after the artifact is downloaded, so no
+  artifact holds it; check it before the upload, because an API that refuses it at start-up is an outage; keep the secrets in a
+  GitHub environment that only `main` may deploy to.
 - **The artifact's name carries the stamp**, so a deploy cannot take another environment's package, and the check after it reads the
   stamp back from the live API.
 
@@ -47,9 +51,11 @@ Each number was measured on a Free app in West Europe with a .NET 10 isolated AP
 | The API | First call | The next ones |
 |---|---|---|
 | just deployed | 3.4 to 4.0 s | 0.18 s |
-| 30 minutes idle | 1.9 s | 0.2 s |
+| switched off: some minutes, one hour, five and a half hours | 1.8 to 2.0 s | 0.2 s |
 
-Nothing can keep a managed API awake: it has no timer. Load what the page needs on opening, so the wait never falls on the tap.
+- **It is switched off 21 to 26 minutes after its last call**, and nothing can keep it awake: it has no timer. A longer pause adds nothing.
+- **Load what the page needs on opening**, so the wait rarely falls on a tap.
+- **The first request to a sleeping API can be missing from `AppRequests`.** An event the API writes itself was there: count those, not requests.
 
 ## 5. Headers and sign-in
 - **`staticwebapp.config.json` sets the headers of the pages**, the API sets its own. Serve `/config.json` with `no-store`.

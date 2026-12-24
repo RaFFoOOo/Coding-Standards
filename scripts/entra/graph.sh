@@ -17,6 +17,7 @@ fail() { printf "%s[entra]%s %s\n" "$RED" "$CLR" "$*" >&2; exit 1; }
 GRAPH_APP_ID="00000003-0000-0000-c000-000000000000"   # Microsoft Graph's well-known application id
 DRY_RUN=false
 CHANGES=0
+ENTRA_FOLDER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # load_project — reads the project's names.
 load_project() {
@@ -79,8 +80,19 @@ only() {
     jq -c '.value[0] // empty' <<< "$found"
 }
 
-# guest EMAIL — the guest invited with this address, as JSON, or nothing.
-guest() { only /users "mail eq '${1//\'/\'\'}' and userType eq 'Guest'" id,displayName,externalUserState; }
+# guest EMAIL — the guest with this address, as JSON, or nothing. A Gmail address is found however it is written: taken for nobody,
+# a person who was to be removed would keep their account.
+guest() {
+    local found fields=id,displayName,externalUserState
+    if [[ -z "$(jq -rn -L "$ENTRA_FOLDER" --arg e "$1" 'include "gmail"; $e | mailbox // ""')" ]]; then
+        only /users "mail eq '${1//\'/\'\'}' and userType eq 'Guest'" "$fields"; return
+    fi
+    found=$(graph GET "/users?$(where "userType eq 'Guest'")&\$select=mail,$fields&\$top=999") || exit 1
+    [[ "$(jq 'has("@odata.nextLink")' <<< "$found")" == false ]] || fail "more than 999 guests: this script compares one page of them"
+    found=$(jq -c -L "$ENTRA_FOLDER" --arg e "$1" 'include "gmail"; [.value[] | select((.mail | mailbox) == ($e | mailbox))]' <<< "$found")
+    [[ "$(jq length <<< "$found")" -le 1 ]] || fail "$(jq length <<< "$found") guests with the address $1"
+    jq -c '.[0] // empty' <<< "$found"
+}
 
 # check_email EMAIL — stops on what is not an address.
 check_email() { [[ "$1" =~ ^[A-Za-z0-9._%+\'-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$ ]] || fail "not an e-mail address: $1"; }

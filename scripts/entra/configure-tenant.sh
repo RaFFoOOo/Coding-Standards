@@ -11,14 +11,19 @@ load_project
 sign_in
 
 have=$(graph GET /policies/authorizationPolicy)
-# setting NAME VALUE — sets one value of the policy when it differs.
+# setting NAME VALUE — adds one value to the change when it differs.
+CHANGE='{}'
 setting() {
     local now; now=$(jq -c ".$1" <<< "$have")
-    if [[ "$now" == "$2" ]]; then ok "$1: $now"; else change "set $1: $now → $2" PATCH /policies/authorizationPolicy "$(jq -nc --argjson v "$2" "{$1: \$v}")"; fi
+    if [[ "$now" == "$2" ]]; then ok "$1: $now"; return; fi
+    log "$1: $now → $2"
+    CHANGE=$(jq -c --argjson v "$2" ".$1 = \$v" <<< "$CHANGE")
 }
 setting allowInvitesFrom "\"$ALLOW_INVITES_FROM\""
 setting guestUserRoleId "\"$GUEST_USER_ROLE_ID\""
 setting allowEmailVerifiedUsersToJoinOrganization false
+# In one call: sent one after the other, the second was seen to undo the first.
+[[ "$CHANGE" == '{}' ]] || change "set the above" PATCH /policies/authorizationPolicy "$CHANGE"
 done_changing
 
 cat <<'END'
