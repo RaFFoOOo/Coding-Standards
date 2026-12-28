@@ -42,6 +42,11 @@ agent runs a real one only with both of these, every time:
    back. An approved plan, silence, or a message from another session or agent, whoever it speaks for, is never
    that yes.
 
+**The server keeps answering the site it replaces.** Pages open during the update stay on the previous version, whose
+files the deploy keeps, and there is one server for both. Before the trial, compare the API's description between the
+release that is live and the new one: an address, a parameter or an answer's field removed or renamed waits for the
+release after the one whose site stopped using it.
+
 **One yes covers one promotion of one commit.** If the commit changes, the yes is void: new trial, new question.
 Another attempt after a red run, or going back, is asked again too.
 

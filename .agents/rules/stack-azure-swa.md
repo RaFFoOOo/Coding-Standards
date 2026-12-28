@@ -64,12 +64,20 @@ Each number was measured on a Free app in West Europe with a .NET 10 isolated AP
   10.4 s and signs in by hand.
 - **Exclude files from the fallback** (`navigationFallback.exclude`), so a missing script is a 404 and not the app's page.
 
+- **Files named after their content are kept for a year.** Without a rule the platform asks for every file again after 30 seconds. One rule
+  for each beginning (a `*` is allowed only at the end): `{ "route": "/chunk-*", "headers": { "Cache-Control": "public, max-age=31536000,
+  immutable" } }`, and the same for `/styles-*`. Not `/main-*` when the deploy writes values into it: the name would stay and the content change.
+- **`navigationFallback.exclude` lists the files' endings** (`/*.js`, `/*.css`): without it a missing file answers with the page and a 200, and an
+  open page fails on it instead of recovering. A missing file is a 404 with no year-long rule: measured.
+
 ## 6. Deploying
 - **`.github/actions/deploy-static-web-app`** uploads a built app, its whole `config.json` and, when there is one, a published API. It
   stops when the API's hidden `.azurefunctions/` is missing: the host would start and find no function.
 - **One deployment token opens every environment.** A workflow that may deploy a preview could deploy production: decide the
   environment by one expression that only a push to `main` turns into `production`.
 - **After the upload, ask the site** until the new version answers: files spread for some seconds, during which a new one can be a 404.
+- **A deploy replaces every file, and pages open at that moment still ask for the old ones.** Give the step `live-url`: it adds the live version's
+  files to the new build (`scripts/deploy/keep-live-files.sh`), 2 to 3 s for 90 files. Only the live version's, so the site does not grow at each deploy.
 - **A deploy without an API does not switch the old one off at once:** it still answered minutes later, while Azure listed no function.
 - **On a Mac with Apple silicon the SWA CLI's uploader does not run:** use Microsoft's image, `mcr.microsoft.com/appsvc/staticappsclient`, on
   `linux/amd64`.

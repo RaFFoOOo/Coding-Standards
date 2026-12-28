@@ -113,17 +113,17 @@ and `UseHsts()` do not apply. Delete this section when the API moves to an ASP.N
 
 | Rule | Where the worker does it |
 |---|---|
-| §8.1 closed by default | `[FunctionAuthorize]` opts a function in; the rest are anonymous by design |
-| §8.1 refuse before you spend | `FunctionAuthorizationMiddleware` is registered before `UserProvisioningMiddleware`, the first to read the database; with no pipeline to call in a test, the sweep reads attributes: every HTTP-triggered function carries `[FunctionAuthorize]` or is on the test's public list |
+| §8.1 closed by default | `FunctionAuthorizationMiddleware` refuses a request with no valid token unless `[PublicFunction("reason")]` opens the function, for the HTTP methods the mark names; a function it cannot find is refused too |
+| §8.1 refuse before you spend | `FunctionAuthorizationMiddleware` is registered before `UserProvisioningMiddleware`, the first to read the database; with no pipeline to call in a test, `FunctionMarkTests` reads attributes: every HTTP-triggered function carries exactly one of `[FunctionAuthorize]` and `[PublicFunction]` |
 | §8.1 CORS, rate limiting | `Middleware/CorsMiddleware.cs`, `Middleware/RateLimitingMiddleware.cs` |
 | A02 app settings | `az functionapp config appsettings set` |
 | A05 headers | `host.json` `extensions.http.customHeaders` — the host adds them to every response, its own 404s included; JSON-API CSP `default-src 'none'`, CORP `same-origin` |
 | A05 no stack trace | `ExceptionHandlingMiddleware.cs:72` gates the detail on `IsDevelopment()` |
-| A09 correlation id | `context.InvocationId`; before validation, `Function` + `InvocationId` only (`FunctionAuthorizationMiddleware.cs:103`) |
+| A09 correlation id | `context.InvocationId`; before validation, `Function` + `InvocationId` only (`FunctionAuthorizationMiddleware.Refuse`) |
 
 - **A07 — the manual validation is compliant; do not "fix" it into `[Authorize]`.** `Program.cs:48`
   registers `AddMicrosoftIdentityWebApi` for discovery, key rotation and issuer/audience;
-  `FunctionAuthorizationMiddleware.cs:94` calls `JsonWebTokenHandler.ValidateTokenAsync` with
+  `FunctionAuthorizationMiddleware.ValidateAsync` calls `JsonWebTokenHandler.ValidateTokenAsync` with
   parameters taken from those resolved options, never hand-built.
 - **A07 — keep the DI stub, or the host crashes at startup with no useful error.**
   `AddMicrosoftIdentityWebApi` v3+ registers `AuthorizationPolicyCache`, which needs an
