@@ -47,7 +47,14 @@ lives in `pyproject.toml`, not in a separate dotfile.
   before the connection dependency: FastAPI resolves a route's dependencies in order and stops at the
   first that raises, so a refused request never opens a connection. A connection is a dependency of
   the route, never opened in middleware. A route sweep test names the public routes and calls every
-  other one without a token: 401, and no connection opened.
+  other one without a token: 401, and no connection opened. It lists them with
+  `fastapi.routing.iter_route_contexts` (`app.routes` holds an included router as one entry) and
+  compares the list with the OpenAPI schema's, so a route it misses fails it.
+- **A body is read after the permission check, up to a cap.** FastAPI parses a body declared as a
+  parameter before any dependency runs: read it from the request in a dependency declared after the
+  permission's, stopping at the first byte past the cap, whatever `Content-Length` says. The sweep
+  sends the headers and query each route requires, and proves that the same call reads the body once
+  the person may send it.
 - **Validate at the boundary, server side** (`AGENTS.md §3` *Dual-Side Validation*): every body,
   query and path parameter through a Pydantic model with explicit bounds; a typed `4xx` on failure.
 

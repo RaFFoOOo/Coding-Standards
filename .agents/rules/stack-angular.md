@@ -152,7 +152,8 @@ A CSS-hidden component still builds its DOM and fires its own requests; `@if` bu
   Heavy parts arrive on their own, when they reach the screen: the page shows its header first, and each
   chart asks for its values as it scrolls into view, holding its exact place while it waits. A shared value
   (a count in the navigation) is asked once and refreshed by the event that changes it, never on each page
-  change.
+  change. When that event happens on somebody else's screen, the value is asked again when the page it is
+  about opens, and on no other page.
   - ❌ A badge that fetches a whole queue at every navigation to count it.
   - **Check:** `verify` §3 lists each changed page's API requests, on opening and after scrolling, in the PR
     body; each must be drawn on that screen.
