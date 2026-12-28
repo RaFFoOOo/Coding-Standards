@@ -78,7 +78,11 @@ stretched=$(find "$app/src" -name '*.scss' -print0 | xargs -0 node -e '
   }') || problem "cannot read the app's styles"
 [ -z "$stretched" ] || problem "a button stretched past its words: $(paste -sd' ' - <<< "$stretched")"
 
+# 7. On or off is the packages' toggle, never a checkbox: in a template, inline ones included. Tests may write one.
+checkboxes=$(grep -rnE "type=[\"']checkbox[\"']" "$app/src" --include='*.html' --include='*.ts' --exclude='*.spec.ts' 2>/dev/null | cut -d: -f1,2)
+[ -z "$checkboxes" ] || problem "a checkbox ($(paste -sd' ' - <<< "$checkboxes")): an on/off choice is app-toggle-field, or app-toggle-switch in a row of its own"
+
 if [ "$fail" -eq 0 ]; then
-    echo "check-design-system-use: $(wc -l <<< "$deps" | tr -d ' ') $scope packages at $(head -1 <<< "$versions"), real names, no copies, shared tables, flags, buttons as wide as their words"
+    echo "check-design-system-use: $(wc -l <<< "$deps" | tr -d ' ') $scope packages at $(head -1 <<< "$versions"), real names, no copies, shared tables, flags, buttons as wide as their words, toggles"
 fi
 exit "$fail"
