@@ -120,7 +120,8 @@ Check: `check-design-system-use.sh` refuses a stretched `.btn` in an app's style
 ### On or off is a toggle; adding to a list is the action bar's [STRICT]
 
 - **An on/off choice is `<app-toggle-field>`, never a checkbox**: its name and a one-line description at the left, the
-  switch at the right. In a form it changes nothing until Save.
+  switch at the right. In a form it changes nothing until Save. A row that shows more than a name and a line ends with
+  `<app-toggle-switch>` alone. Check: `check-design-system-use.sh` refuses a checkbox in an app's templates.
 - **The search row holds search and filters only.** A list's main action (*Invite a person*) is the action bar's one
   button; it opens the form as a page, not a panel: two surfaces fixed at the bottom cover each other.
 
