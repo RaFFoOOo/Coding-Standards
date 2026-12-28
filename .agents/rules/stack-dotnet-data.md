@@ -47,8 +47,8 @@ persisted field costs here:
   never a mockup's illustrative table.
 - **A full-replace update wipes a field its request does not carry.** `SiteTheme.From`
   (`{Backend}.Domain/Services/Tenants/SiteTheme.cs`) rebuilds `ThemeSettings` on every owner
-  save, so a `required` field missing from `ThemeSettingsUpdateRequest` is lost. Derive it there, as
-  `PrimaryText` is, or it cannot be a persisted field.
+  save, so a `required` field missing from `ThemeSettingsUpdateRequest` is lost. A value that follows from
+  others is a computed property, as `PrimaryText` is: derived on each read, it needs no backfill and never goes stale.
 
 ### A read returns what its screen shows [STRICT]
 
@@ -131,7 +131,7 @@ SqlClient 7 removed the `Authentication=Active Directory*` connection-string han
 from an EF Core `DbConnectionInterceptor` instead.
 
 - **Never downgrade SqlClient to avoid this** (`AGENTS.md §7` *No Downgrade Shortcut*). 6.0 was the
-  first version with the native `json` column type; 7 is the target
+  first version with the native `json` column type; 8 is the target
   (`{Backend}.DataAccess/{Backend}.DataAccess.csproj:12`).
 - **The interceptor** — `{Backend}.DataAccess/Database/AzureSqlAuthInterceptor.cs`: a sealed
   `DbConnectionInterceptor` overriding **both** `ConnectionOpeningAsync` (`:24`) and the sync
@@ -151,4 +151,5 @@ from an EF Core `DbConnectionInterceptor` instead.
 |---|---|---|---|
 | 5.x | ❌ | ✅ | ✅ |
 | 6.x | ✅ | ✅ | ✅ |
-| 7.x (target) | ✅ | ❌ — use the interceptor | ✅ |
+| 7.x | ✅ | ❌ — use the interceptor | ✅ |
+| 8.x (target) | ✅ | ❌ — use the interceptor | ✅ |

@@ -12,6 +12,10 @@ paths:
 These are `stack-angular.md` §4 (*Iconography* and the shared-component rules), §4a, §11 and §14; the
 headings keep the numbers, so those citations land here. Paths are relative to `{webapp}/src/app/`.
 
+**Current iPhone conventions are the reference for every interface choice** (Apple's Human Interface Guidelines): look up
+what iOS does for the element before drawing it, and where a page departs from it, write the reason. *(unenforced — the
+Mockup Gate names the convention beside each new element)*
+
 ## 4a. Shared-Surface Inventory — grep before you draw, and before you build [STRICT]
 
 `<tokens>` is the token package's folder: its source where the libraries live, or the installed package
@@ -23,7 +27,7 @@ predates this rule. Every row is a defect that reached a preview past every gate
 
 | Element on your surface | Run | Use what it shows |
 |---|---|---|
-| A page's main action — a commit (Save / Continue / Confirm), a decision (Approve / Reject), a jump taken on nearly every visit (a dated list's *Today / Next*) | `grep -rn "app-action-bar" src/app --include=*.html` | `<app-action-bar>`, not a button in the page body: secondary left, primary right, buttons on the content column. A bare `type="submit"` is only for a sub-action — save one card, add a row. Other navigation stays in the page. |
+| A page's main action — a commit (Save / Continue / Confirm), a decision (Approve / Reject), a jump taken on nearly every visit (a dated list's *Today / Next*) | `grep -rn "app-action-bar" src/app --include=*.html` | `<app-action-bar>`, not a button in the page body: secondary left, primary right, buttons on the content column. A list's pages move with `buildPagerActionBar`: its count stands between the two buttons, while a sentence stays a note above them. A bare `type="submit"` is only for a sub-action — save one card, add a row. Other navigation stays in the page. |
 | A page title and subtitle | `grep -rn "page-header" src/app --include=*.html` | `<header class="page-header">` > `.section-title` + `.intro-text`. Never a hand-rolled heading: the global `h1` is hero-sized (`stack-css.md` *Hero tokens*). |
 | Any button | `grep -n "&--" <tokens>/base/_buttons.scss` | BEM variants — `.btn.btn--primary`, `.btn--confirm`, `.btn--cancel`, `.btn--danger`. `.btn-primary` (one dash) matches nothing and renders a grey box. |
 | A form row's column widths | `grep -rho "form-col-[a-z0-9-]*" src/app --include=*.html \| sort \| uniq -c` | Rows are filled `6+6` pairs or `12 → md-4/md-6`. No row leaves an unfilled half on mobile — a lone `col-6` reads as an accident, whatever §14 permits. |
@@ -211,18 +215,18 @@ renderer, `<app-order-lines>` (`features/reservation/booking.component.html:25`,
 - **Every list surface with filters, sort, search or a view toggle uses `FilterBarComponent`**, driven
   by a config object. No bespoke filter row.
 - **Data controls and presentation stay separate:** filter facets and sort are config facets and
-  search is optional; the **view toggle is not in the filter bar** — it sits in `<app-results-bar>`
-  under it, right of the count (`/history`; the catalog and friends have one layout and no toggle). Never fold the view into the facets or
-  branch on `key === 'view'` (`AGENTS.md §2` *Data-Driven State*).
+  search is optional; the **view is never a facet**, and nothing branches on `key === 'view'` (`AGENTS.md §2`
+  *Data-Driven State*). A list with a count puts its toggle in `<app-results-bar>`; one split by tabs puts a
+  switch at the end of the row under them (`/history`), and tab and view never change each other.
 - **A segmented toggle shows its icon and its word at every width** (`<app-view-toggle>`):
-  *Lista | Calendario*, *Approva | Rifiuta*. No icon-only or
-  selected-word-only variant — the choice must not depend on which segment is selected.
+  *Approva | Rifiuta*. No icon-only or
+  selected-word-only variant — the choice must not depend on which segment is selected. A single button that
+  switches to the one other view may show its icon alone on a phone, named for a screen reader.
 - **The bar is presentational.** It emits `facetChange` and `searchQuery`; the host owns state and URL
   sync.
-- **A row of controls stays one row.** The results bar's count and toggle never
-  wrap (`white-space: nowrap`); when they do not fit at 360 px the content gets shorter — *1 richiesta*,
-  not *1 richiesta a settembre* when the period is already on screen — never a second line or an
-  ellipsis. Checked by the smoke walk at 360 px on `/history`.
+- **A row of controls stays one row** (`white-space: nowrap`): when it does not fit at 360 px the content gets
+  shorter — *1 richiesta*, not *1 richiesta a settembre* when the period is already on screen — never a second
+  line or an ellipsis. Checked by the smoke walk at 360 px on `/history`.
 
 ### Dropdowns and overlays close on an outside click, one open at a time [STRICT]
 
@@ -302,7 +306,8 @@ page behind each of its panels; a panel an app draws itself is kept by review.
   form and a dashboard stay on one ground. A page never paints a section's ground by hand.
 - **A section of a page read by scrolling enters as it scrolls into view** (`appRevealOnScroll`, with
   `[revealOff]="editMode()"` where the page is editable); the app chooses the entrance once (`provideRevealOnScroll`)
-  and its timing in the theme. A catalog, a list or a form never animates its content.
+  and its timing in the theme. A catalog, a list or a form never animates its content. A seasonal decoration
+  (`app-seasonal-theme`) may cross them: it is not their content, takes no tap, and has a button that stops it.
 - **A section's title is an `h2` with the shared `.section-subtitle`**, never a page's own label style; sections are
   separated as sections, never boxed into cards. **Not a section:** a hub's destination cards, a list's items, a
   catalog's groups and a record's fact cards (an order's details) keep their own titles and need no jumps.

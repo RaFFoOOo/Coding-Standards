@@ -35,7 +35,7 @@ hover and active states visible; fonts and colours resolve to the design tokens,
 **Requests:** for each changed page, list the API requests it makes on opening and as it scrolls (the
 browser's network log, with sizes); every one must fetch something drawn on that screen
 (`stack-angular.md §3`, *A page loads only what it shows*). One that fetches what only a further
-click shows, or a whole collection for a number, fails the gate.
+click shows, or a whole collection for a number, fails the gate. Go down the causes in `stack-angular.md §3b`.
 **A correctness bug found here is fixed before done. A usability gap is logged to `backlog/`,
 never fixed mid-gate.**
 

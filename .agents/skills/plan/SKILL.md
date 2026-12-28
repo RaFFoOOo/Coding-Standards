@@ -54,8 +54,11 @@ Promoted backlog entries are marked `→ promoted to PLAN_sprint_<N> T<n>` in th
 
 ## 5. Order and foundations
 Dependency-first (schema → API → service → UI). When a pattern will recur across surfaces **and
-two real cases exist**, the shared foundation is task 1 and the surfaces depend on it. One case:
-build it concretely; extract on the second.
+two real cases exist**, the shared foundation is task 1 and the surfaces depend on it. One case of
+product logic: build it concretely; extract on the second.
+**A standard does not wait for the second case.** A part or a practice any app needs (a page that recovers, a
+file kept by the browser, a message with its button) is shared as soon as it is proven: code in the design system,
+rules, scripts and checks in the hub. The mechanism is shared; each project's values stay in the project.
 
 ## 6. Change-cost pass — every task M+ or > 3 files
 1. Enumerate every site with `grep` / `git grep`; keep the commands in the plan.

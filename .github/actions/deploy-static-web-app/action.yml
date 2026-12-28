@@ -15,6 +15,10 @@ inputs:
   environment:
     description: 'production, or the name of a preview environment, which keeps its address from one deploy to the next.'
     required: true
+  live-url:
+    description: "The address of the version this deploy replaces. Its files stay beside the new ones, for the pages open now. Empty: an open page that needs one reloads once. The job's checkout must include scripts/deploy/."
+    required: false
+    default: ''
   deployment-token:
     description: "The Static Web App's deployment token. One token opens every environment."
     required: true
@@ -44,6 +48,15 @@ runs:
         [[ -z "$API" || -d "$API/.azurefunctions" ]] || { echo "::error::$API/.azurefunctions is missing"; exit 1; }
         jq -e 'type == "object"' <<< "$CONFIG" > /dev/null || { echo "::error::config is not a JSON object"; exit 1; }
         printf '%s\n' "$CONFIG" > "$APP/config.json"
+
+    # After config.json is written: the live files already carry their own values.
+    - name: Keep the live version's files
+      if: inputs.live-url != ''
+      shell: bash
+      env:
+        LIVE_URL: ${{ inputs.live-url }}
+        APP: ${{ inputs.app-folder }}
+      run: bash scripts/deploy/keep-live-files.sh "$LIVE_URL" "$APP"
 
     - name: Deploy
       id: deploy
